@@ -1,0 +1,3705 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-title" content="日常記帳" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>日常記帳 — 雲端同步版</title>
+  <style>
+    :root {
+      --bg-page: #050810;
+      --bg-app: #0b1120;
+      --bg-surface: #131c2e;
+      --bg-surface-2: #19243a;
+      --bg-hover: #21304b;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #8b9bb4;
+      --border: #243249;
+      --border-soft: #1b273b;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber-300: #fcd34d;
+      --amber-400: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --sky-400: #38bdf8;
+      --sky-bg: rgba(14, 165, 233, 0.14);
+      --rose-400: #fb7185;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --violet-400: #a78bfa;
+      --violet-bg: rgba(139, 92, 246, 0.15);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      line-height: 1.45;
+      color-scheme: dark;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      max-width: 440px;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Icons */
+    .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .icon-xs { width: 14px; height: 14px; }
+    .icon-sm { width: 16px; height: 16px; }
+    .icon-md { width: 20px; height: 20px; }
+    .icon-lg { width: 26px; height: 26px; }
+    .icon-xl { width: 32px; height: 32px; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 14px 10px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #475569;
+      display: inline-block;
+    }
+    .sync-dot.online { background: var(--emerald-400); box-shadow: 0 0 8px var(--emerald-400); }
+    .sync-dot.syncing { background: var(--amber-400); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .month-switcher {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 9999px;
+      padding: 3px;
+    }
+    .month-nav-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .month-nav-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+    .month-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      padding: 0 6px;
+      min-width: 78px;
+      text-align: center;
+    }
+    .icon-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      transition: background 0.15s;
+    }
+    .icon-circle-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+
+    /* Ledger Switcher Bar */
+    .ledger-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .ledger-bar::-webkit-scrollbar { display: none; }
+    .ledger-pill {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .ledger-pill:hover { color: var(--text-main); background: var(--bg-surface-2); }
+    .ledger-pill.active {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-500);
+      color: var(--emerald-400);
+    }
+    .ledger-add-pill {
+      border-style: dashed;
+      color: var(--text-sub);
+    }
+
+    /* Main */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 112px;
+    }
+    .tab-content { display: none; }
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-records.active { gap: 12px; }
+
+    /* Hero Card */
+    .hero-card {
+      border-radius: 24px;
+      background: linear-gradient(135deg, #065f46 0%, #0f766e 52%, #155e75 100%);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: #ffffff;
+      padding: 18px;
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.55);
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hero-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(209, 250, 229, 0.88);
+      margin: 0;
+    }
+    .hero-amount-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .hero-currency { font-size: 17px; font-weight: 500; color: #a7f3d0; }
+    .hero-amount { font-size: 31px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .hero-budget-btn {
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ecfdf5;
+      border-radius: 9999px;
+      padding: 6px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s;
+    }
+    .hero-budget-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .hero-progress-wrap { margin-top: 18px; }
+    .hero-progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .hero-progress-rem { color: #ecfdf5; font-weight: 500; }
+    .hero-progress-pct { color: #a7f3d0; }
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(15, 23, 42, 0.35);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #34d399;
+      border-radius: 9999px;
+      transition: width 0.4s ease, background-color 0.3s ease;
+    }
+    .progress-fill.warn { background: var(--amber-300); }
+    .progress-fill.over { background: var(--rose-400); }
+    .hero-progress-foot {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(209, 250, 229, 0.8);
+    }
+
+    /* Quick Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 13px;
+    }
+    .stat-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .stat-icon-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stat-icon-amber { background: var(--amber-bg); color: var(--amber-400); }
+    .stat-icon-sky { background: var(--sky-bg); color: var(--sky-400); }
+    .stat-value {
+      margin: 7px 0 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Quick-Add Shortcuts (常用快捷鍵) */
+    .shortcut-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .shortcut-scroll::-webkit-scrollbar { display: none; }
+    .shortcut-chip {
+      flex-shrink: 0;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .shortcut-chip:hover {
+      background: var(--bg-hover);
+      border-color: var(--emerald-500);
+    }
+    .shortcut-chip:active { transform: scale(0.96); }
+    .shortcut-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .shortcut-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin: 0;
+      white-space: nowrap;
+    }
+    .shortcut-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin: 1px 0 0;
+      white-space: nowrap;
+    }
+    .shortcut-add-btn {
+      flex-shrink: 0;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .shortcut-add-btn:hover { color: var(--emerald-400); border-color: var(--emerald-500); }
+
+    /* Panel Cards & Sections */
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 15px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+    }
+    .section-head.tight { padding: 0 4px; margin-bottom: 8px; }
+    .section-title { font-size: 14px; font-weight: 700; color: var(--text-main); margin: 0; }
+    .section-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--emerald-400);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .section-link:hover { color: #6ee7b7; }
+
+    /* Top Categories */
+    .top-cats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .top-cat-tile {
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface-2);
+    }
+    .top-cat-icon {
+      width: 32px;
+      height: 32px;
+      margin: 0 auto 6px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .top-cat-name { font-size: 11px; font-weight: 600; color: var(--text-sub); margin: 0; }
+    .top-cat-sum { font-size: 12px; font-weight: 700; color: var(--text-main); margin: 2px 0 0; }
+    .top-cat-pct { font-size: 10px; color: var(--text-muted); margin: 1px 0 0; }
+    .empty-inline {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0;
+      margin: 0;
+    }
+
+    /* Grouped Transaction Lists */
+    .tx-groups { display: flex; flex-direction: column; gap: 10px; }
+    .tx-group-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .tx-group-head {
+      padding: 8px 14px;
+      background: var(--bg-surface-2);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tx-group-date { color: var(--text-sub); }
+    .tx-group-subtotal { color: var(--text-muted); }
+    .tx-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+      transition: background 0.12s;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-row:hover { background: var(--bg-surface-2); }
+    .tx-row:active { background: var(--bg-hover); }
+    .tx-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .tx-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tx-meta { min-width: 0; }
+    .tx-note {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tx-amt {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+      margin-left: 10px;
+    }
+    .empty-card {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border);
+      border-radius: 20px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .empty-card p { font-size: 12px; font-weight: 500; margin: 8px 0 0; }
+
+    /* Search & Filter */
+    .search-row { display: flex; align-items: center; gap: 8px; }
+    .search-wrap { position: relative; flex: 1; }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px 10px 36px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .search-input::placeholder { color: #64748b; }
+    .search-input:focus {
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .csv-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .csv-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+
+    .chip-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+    }
+    .filter-chip.active {
+      background: var(--emerald-600);
+      border-color: var(--emerald-500);
+      color: #ffffff;
+    }
+
+    .summary-strip {
+      background: var(--emerald-bg);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .summary-count { color: #a7f3d0; font-weight: 500; }
+    .summary-total { color: #6ee7b7; font-weight: 700; }
+
+    /* Charts */
+    .badge-emerald {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--emerald-400);
+      background: var(--emerald-bg);
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+    .chart-wrap-doughnut {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .doughnut-canvas-box { position: relative; width: 210px; height: 210px; }
+    .doughnut-canvas-box canvas { width: 100%; height: 100%; display: block; }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 12px;
+      margin-top: 12px;
+      width: 100%;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    .legend-dot { width: 8px; height: 8px; border-radius: 9999px; flex-shrink: 0; }
+    .chart-wrap-bar { position: relative; width: 100%; height: 205px; }
+    .chart-wrap-bar canvas { width: 100%; height: 100%; display: block; }
+    .chart-empty {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 170px;
+      color: var(--text-muted);
+      font-size: 12px;
+      gap: 6px;
+    }
+    .chart-empty.show { display: flex; }
+    .chart-tooltip {
+      position: absolute;
+      background: rgba(2, 6, 23, 0.94);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 8px;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, -110%);
+      transition: opacity 0.15s;
+      z-index: 5;
+    }
+    .chart-tooltip.show { opacity: 1; }
+
+    /* Ranking */
+    .ranking-list { display: flex; flex-direction: column; gap: 12px; }
+    .rank-item { display: flex; align-items: center; gap: 11px; }
+    .rank-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rank-body { flex: 1; min-width: 0; }
+    .rank-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .rank-name { font-weight: 600; color: var(--text-main); }
+    .rank-val { font-weight: 700; color: var(--text-main); }
+    .rank-pct { font-weight: 400; color: var(--text-muted); }
+    .rank-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-surface-2);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .rank-fill { height: 100%; border-radius: 9999px; transition: width 0.4s ease; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-soft);
+      padding: 8px 14px max(12px, env(safe-area-inset-bottom));
+    }
+    .bottom-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 0;
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+    .nav-btn:hover { color: var(--text-sub); }
+    .nav-btn.active { color: var(--emerald-400); }
+    .nav-btn span { font-size: 10px; font-weight: 600; }
+    .fab-wrap { display: flex; justify-content: center; margin-top: -28px; }
+    .fab-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px -4px rgba(16, 185, 129, 0.45), 0 0 0 4px var(--bg-app);
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .fab-btn:hover { filter: brightness(1.08); }
+    .fab-btn:active { transform: scale(0.94); }
+
+    /* Sheets & Modals */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet-backdrop.center-modal {
+      z-index: 60;
+      align-items: center;
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.78);
+    }
+    .sheet-panel {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px 18px max(20px, env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 9999px;
+      margin: 0 auto 14px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .sheet-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin: 0; }
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: var(--bg-surface-2);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+
+    /* Forms */
+    .form-stack { display: flex; flex-direction: column; gap: 14px; }
+    .amount-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    .amount-box:focus-within {
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .field-label-sm {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin: 0 0 7px;
+    }
+    .amount-input-row { display: flex; align-items: center; gap: 8px; }
+    .amount-prefix { font-size: 24px; font-weight: 700; color: var(--text-muted); }
+    .amount-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    /* Smart Paste Parser */
+    .smart-parse-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .smart-parse-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .smart-textarea {
+      flex: 1;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      resize: none;
+      outline: none;
+      min-height: 36px;
+    }
+    .smart-textarea:focus { border-color: var(--emerald-500); }
+    .btn-parse {
+      background: var(--violet-bg);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: var(--violet-400);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .btn-parse:hover { background: rgba(139, 92, 246, 0.25); }
+
+    .cat-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .pick-cat-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-app);
+      transition: all 0.15s;
+    }
+    .pick-cat-btn:hover { background: var(--bg-surface-2); }
+    .pick-cat-btn.active {
+      border-color: var(--emerald-500);
+      background: var(--emerald-bg);
+    }
+    .pick-cat-btn.add-new {
+      border-style: dashed;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+    .pick-cat-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pick-cat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 2px;
+    }
+    .pick-cat-btn.active .pick-cat-label { color: var(--emerald-400); }
+
+    .pay-picker-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pick-pay-btn {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-muted);
+    }
+    .pick-pay-btn.active {
+      background: var(--emerald-600);
+      color: #ffffff;
+      border-color: var(--emerald-500);
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .text-input:focus, .select-input:focus {
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .field-stack { display: flex; flex-direction: column; gap: 11px; }
+    .sheet-actions { display: flex; gap: 10px; padding-top: 4px; }
+    .btn-primary {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--emerald-600);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--emerald-500); }
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-secondary:hover { background: var(--bg-hover); color: var(--text-main); }
+    .btn-danger-soft {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--rose-bg);
+      color: var(--rose-400);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .hidden { display: none !important; }
+
+    /* Color Swatches */
+    .color-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      transition: transform 0.12s;
+    }
+    .color-swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.12);
+    }
+    .color-native {
+      width: 34px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Management Lists inside Settings */
+    .mgmt-list { display: flex; flex-direction: column; gap: 7px; }
+    .mgmt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-app);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 11px;
+      gap: 8px;
+    }
+    .mgmt-row-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .mgmt-row-title { font-size: 13px; font-weight: 600; color: var(--text-main); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mgmt-row-sub { font-size: 11px; color: var(--text-muted); margin: 0; }
+    .mgmt-btn-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mini-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-surface-2);
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-icon-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+    .mini-icon-btn.danger { color: var(--rose-400); background: var(--rose-bg); }
+
+    /* Settings Items */
+    .settings-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 13px;
+    }
+    .budget-row { display: flex; align-items: center; gap: 8px; }
+    .budget-row .text-input { flex: 1; font-weight: 700; }
+    .btn-sm-emerald {
+      background: var(--emerald-600);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .btn-sm-emerald:hover { background: var(--emerald-500); }
+    .settings-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-app);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+    }
+    .settings-item-btn:hover { background: var(--bg-surface-2); }
+    .settings-item-btn.danger {
+      background: var(--rose-bg);
+      border-color: rgba(244, 63, 94, 0.25);
+      color: var(--rose-400);
+    }
+    .settings-item-left { display: flex; align-items: center; gap: 10px; }
+    .code-box {
+      width: 100%;
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #93c5fd;
+      resize: none;
+      height: 110px;
+      outline: none;
+    }
+    .helper-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    /* Confirm Modal */
+    .confirm-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+    }
+    .confirm-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin: 0 0 6px; }
+    .confirm-msg { font-size: 12px; color: var(--text-muted); margin: 0 0 16px; line-height: 1.55; }
+    .confirm-actions { display: flex; gap: 8px; }
+    .btn-cancel {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-confirm-danger {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--rose-600);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-confirm-emerald {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--emerald-600);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 70;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+    }
+    .toast-msg.show { opacity: 1; transform: translate(-50%, 0); }
+    .cloud-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 14px 0;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      text-align: left;
+    }
+    .cloud-banner.online {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: #a7f3d0;
+    }
+    .cloud-banner.error {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(251, 113, 133, 0.35);
+      color: #fecdd3;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <h1 class="brand-title">
+            <span>日常記帳</span>
+            <span id="syncStatusDot" class="sync-dot" title="離線模式"></span>
+          </h1>
+        </div>
+        <div class="month-switcher">
+          <button id="prevMonthBtn" type="button" class="month-nav-btn" aria-label="上個月" data-icon="chevron-left"></button>
+          <span id="monthLabel" class="month-label">2026年12月</span>
+          <button id="nextMonthBtn" type="button" class="month-nav-btn" aria-label="下個月" data-icon="chevron-right"></button>
+        </div>
+        <div class="header-actions">
+          <button id="openShareBtn" type="button" class="icon-circle-btn" aria-label="分享帳本" data-icon="share-2"></button>
+          <button id="openSyncQuickBtn" type="button" class="icon-circle-btn" aria-label="同步試算表" data-icon="refresh-cw"></button>
+        </div>
+      </div>
+
+      <!-- Multi-Ledger Bar -->
+      <div id="ledgerBar" class="ledger-bar"></div>
+    </header>
+
+    <!-- Cloud Sync Status Banner -->
+    <button id="cloudStatusBanner" type="button" class="cloud-banner">
+      <span id="cloudBannerText">尚未連接 Google 試算表 · 按此設定雲端同步，避免手機更新遺失資料</span>
+      <span style="flex-shrink:0;" data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+    </button>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- TAB 1: Overview -->
+      <section id="tab-home" class="tab-content active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <p id="heroLedgerLabel" class="hero-label">個人支出 · 本月總支出</p>
+              <div class="hero-amount-row">
+                <span class="hero-currency">HK$</span>
+                <span id="monthTotalText" class="hero-amount tabular-nums">0.00</span>
+              </div>
+            </div>
+            <button id="editBudgetQuickBtn" type="button" class="hero-budget-btn">
+              <span data-icon="target" data-icon-class="icon icon-xs"></span>
+              <span>預算</span>
+            </button>
+          </div>
+
+          <div class="hero-progress-wrap">
+            <div class="hero-progress-meta">
+              <span id="budgetRemainingText" class="hero-progress-rem">剩餘預算 HK$0</span>
+              <span id="budgetPercentText" class="hero-progress-pct tabular-nums">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="budgetBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div class="hero-progress-foot">
+              <span id="budgetCapText">每月預算 HK$12,000</span>
+              <span id="monthCountText">共 0 筆記錄</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-head">
+              <span class="stat-icon-box stat-icon-amber" data-icon="sun" data-icon-class="icon icon-xs"></span>
+              <span>今日支出</span>
+            </div>
+            <p id="todaySpentText" class="stat-value tabular-nums">HK$0</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-head">
+              <span class="stat-icon-box stat-icon-sky" data-icon="trending-up" data-icon-class="icon icon-xs"></span>
+              <span>日均消費</span>
+            </div>
+            <p id="dailyAvgText" class="stat-value tabular-nums">HK$0</p>
+          </div>
+        </div>
+
+        <!-- Quick-Add Shortcuts -->
+        <div class="panel-card">
+          <div class="section-head">
+            <h2 class="section-title">常用快捷鍵（一按記帳）</h2>
+            <button id="manageShortcutsHomeBtn" type="button" class="section-link">
+              <span>管理</span>
+              <span data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+          </div>
+          <div id="homeShortcutsBar" class="shortcut-scroll"></div>
+        </div>
+
+        <!-- Top Categories -->
+        <div class="panel-card">
+          <div class="section-head">
+            <h2 class="section-title">主要支出分類</h2>
+            <button id="goToStatsBtn" type="button" class="section-link">
+              <span>查看圖表</span>
+              <span data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+          </div>
+          <div id="topCategoriesList" class="top-cats-grid"></div>
+        </div>
+
+        <!-- Recent Records -->
+        <div>
+          <div class="section-head tight">
+            <h2 class="section-title">最近記錄</h2>
+            <button id="goToRecordsBtn" type="button" class="section-link">
+              <span>全部明細</span>
+              <span data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+          </div>
+          <div id="recentTransactionsContainer" class="tx-groups"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Records -->
+      <section id="tab-records" class="tab-content tab-records">
+        <div class="search-row">
+          <div class="search-wrap">
+            <span class="search-icon" data-icon="search" data-icon-class="icon icon-sm"></span>
+            <input id="searchInput" type="text" class="search-input" placeholder="搜尋備註、分類或付款方式..." />
+          </div>
+          <button id="exportCsvBtn" type="button" class="csv-btn" aria-label="匯出 CSV">
+            <span data-icon="download" data-icon-class="icon icon-xs"></span>
+            <span>CSV</span>
+          </button>
+        </div>
+
+        <div id="filterCategoryChips" class="chip-scroll"></div>
+
+        <div class="summary-strip">
+          <span id="filteredCountText" class="summary-count">顯示 0 筆記錄</span>
+          <span id="filteredTotalText" class="summary-total tabular-nums">合計 HK$0.00</span>
+        </div>
+
+        <div id="allTransactionsContainer" class="tx-groups"></div>
+      </section>
+
+      <!-- TAB 3: Analytics -->
+      <section id="tab-stats" class="tab-content">
+        <div class="panel-card">
+          <div class="section-head">
+            <h2 class="section-title">分類佔比</h2>
+            <span id="statsMonthTotalBadge" class="badge-emerald tabular-nums">HK$0</span>
+          </div>
+          <div class="chart-wrap-doughnut">
+            <div id="doughnutBox" class="doughnut-canvas-box">
+              <canvas id="categoryChart"></canvas>
+              <div id="doughnutTooltip" class="chart-tooltip"></div>
+            </div>
+            <div id="categoryLegend" class="chart-legend"></div>
+            <div id="chartEmptyState" class="chart-empty">
+              <span data-icon="pie-chart" data-icon-class="icon icon-xl"></span>
+              <span>今個月未有支出數據</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-head">
+            <h2 class="section-title">每日支出趨勢</h2>
+            <span style="font-size:11px; color:var(--text-muted);">HK$</span>
+          </div>
+          <div id="trendBox" class="chart-wrap-bar">
+            <canvas id="trendChart"></canvas>
+            <div id="trendTooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-head">
+            <h2 class="section-title">分類排行榜</h2>
+          </div>
+          <div id="categoryRankingList" class="ranking-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-grid">
+        <button type="button" data-tab="home" class="nav-btn active">
+          <span data-icon="home" data-icon-class="icon icon-md"></span>
+          <span>總覽</span>
+        </button>
+        <button type="button" data-tab="records" class="nav-btn">
+          <span data-icon="list" data-icon-class="icon icon-md"></span>
+          <span>明細</span>
+        </button>
+        <div class="fab-wrap">
+          <button id="openAddModalBtn" type="button" class="fab-btn" aria-label="新增支出">
+            <span data-icon="plus" data-icon-class="icon icon-lg"></span>
+          </button>
+        </div>
+        <button type="button" data-tab="stats" class="nav-btn">
+          <span data-icon="pie-chart" data-icon-class="icon icon-md"></span>
+          <span>統計</span>
+        </button>
+        <button id="navSettingsBtn" type="button" class="nav-btn">
+          <span data-icon="settings" data-icon-class="icon icon-md"></span>
+          <span>設定</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Add / Edit Expense Sheet -->
+    <div id="expenseSheet" class="sheet-backdrop">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 id="expenseSheetTitle" class="sheet-title">新增支出</h3>
+          <button id="closeExpenseSheetBtn" type="button" class="close-btn" aria-label="關閉" data-icon="x"></button>
+        </div>
+
+        <form id="expenseForm" class="form-stack">
+          <input type="hidden" id="editingId" value="" />
+
+          <!-- Smart Paste SMS / Payment Notification Parser -->
+          <div id="smartParseContainer" class="smart-parse-box">
+            <label for="smartPasteInput" class="field-label-sm">貼上付款訊息自動辨識（銀行 SMS / PayMe / AlipayHK / FPS）</label>
+            <div class="smart-parse-row">
+              <textarea id="smartPasteInput" rows="1" class="smart-textarea" placeholder="例如：您已以信用卡於譚仔消費 HKD 68.00"></textarea>
+              <button id="smartParseBtn" type="button" class="btn-parse">自動辨識</button>
+            </div>
+          </div>
+
+          <!-- Amount (No quick +$20/+$50 buttons) -->
+          <div class="amount-box">
+            <label for="amountInput" class="field-label-sm">金額 (HK$)</label>
+            <div class="amount-input-row">
+              <span class="amount-prefix">$</span>
+              <input id="amountInput" class="amount-input tabular-nums" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required />
+            </div>
+          </div>
+
+          <!-- Category Grid -->
+          <div>
+            <div class="field-label">
+              <span>分類</span>
+              <button id="openCatMgmtFromFormBtn" type="button" class="section-link" style="font-size:11px;">+ 自訂分類</button>
+            </div>
+            <div id="categoryPickerGrid" class="cat-picker-grid"></div>
+          </div>
+
+          <!-- Payment Method -->
+          <div>
+            <p class="field-label">付款方式</p>
+            <div id="paymentPickerList" class="pay-picker-list"></div>
+          </div>
+
+          <!-- Ledger Selector, Date & Note -->
+          <div class="field-stack">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <label for="ledgerSelect" class="field-label">帳本</label>
+                <select id="ledgerSelect" class="select-input"></select>
+              </div>
+              <div>
+                <label for="dateInput" class="field-label">日期（預設今日）</label>
+                <input id="dateInput" type="date" class="text-input" required />
+              </div>
+            </div>
+            <div>
+              <label for="noteInput" class="field-label">備註 / 商戶</label>
+              <input id="noteInput" type="text" class="text-input" maxlength="60" placeholder="例如：譚仔午餐、港鐵、惠康超市" />
+            </div>
+          </div>
+
+          <div class="sheet-actions">
+            <button id="deleteExpenseBtn" type="button" class="btn-danger-soft hidden">
+              <span data-icon="trash-2" data-icon-class="icon icon-sm"></span>
+              <span>刪除</span>
+            </button>
+            <button type="submit" class="btn-primary">儲存記錄</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings Main Sheet -->
+    <div id="settingsSheet" class="sheet-backdrop">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 class="sheet-title">設定與功能管理</h3>
+          <button id="closeSettingsSheetBtn" type="button" class="close-btn" aria-label="關閉" data-icon="x"></button>
+        </div>
+
+        <div class="form-stack">
+          <div class="settings-box">
+            <label for="budgetSettingInput" class="field-label">
+              <span id="budgetSettingLedgerTitle">當前帳本每月預算 (HK$)</span>
+            </label>
+            <div class="budget-row">
+              <input id="budgetSettingInput" type="number" min="100" step="100" class="text-input tabular-nums" />
+              <button id="saveBudgetBtn" type="button" class="btn-sm-emerald">更新</button>
+            </div>
+          </div>
+
+          <div class="field-stack" style="gap:8px;">
+            <button id="openLedgerMgmtBtn" type="button" class="settings-item-btn">
+              <span class="settings-item-left">
+                <span style="color:#34d399" data-icon="book-open" data-icon-class="icon icon-sm"></span>
+                <span>管理多帳本（個人 / 拍拖）</span>
+              </span>
+              <span style="color:var(--text-muted)" data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+
+            <button id="openCategoryMgmtBtn" type="button" class="settings-item-btn">
+              <span class="settings-item-left">
+                <span style="color:#f472b6" data-icon="palette" data-icon-class="icon icon-sm"></span>
+                <span>自訂分類與顏色</span>
+              </span>
+              <span style="color:var(--text-muted)" data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+
+            <button id="openShortcutMgmtBtn" type="button" class="settings-item-btn">
+              <span class="settings-item-left">
+                <span style="color:#fbbf24" data-icon="zap" data-icon-class="icon icon-sm"></span>
+                <span>管理常用快捷鍵</span>
+              </span>
+              <span style="color:var(--text-muted)" data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+
+            <button id="openSyncSheetBtn" type="button" class="settings-item-btn">
+              <span class="settings-item-left">
+                <span style="color:#38bdf8" data-icon="refresh-cw" data-icon-class="icon icon-sm"></span>
+                <span>Google 試算表雙向同步</span>
+              </span>
+              <span style="color:var(--text-muted)" data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+
+            <button id="openShareFromSettingsBtn" type="button" class="settings-item-btn">
+              <span class="settings-item-left">
+                <span style="color:#a78bfa" data-icon="share-2" data-icon-class="icon icon-sm"></span>
+                <span>分享帳本連結 / 共同記帳</span>
+              </span>
+              <span style="color:var(--text-muted)" data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+
+            <button id="openAutoGuideBtn" type="button" class="settings-item-btn">
+              <span class="settings-item-left">
+                <span style="color:#2dd4bf" data-icon="smartphone" data-icon-class="icon icon-sm"></span>
+                <span>付款後自動 / 半自動記帳設定</span>
+              </span>
+              <span style="color:var(--text-muted)" data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+
+          <div class="settings-box field-stack" style="gap:9px;">
+            <p class="field-label" style="margin:0;">
+              <span>本機備份與還原（防遺失）</span>
+              <span id="totalDbStatsBadge" class="helper-text" style="color:var(--emerald-400);">共 0 筆記錄</span>
+            </p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button id="importCsvBtn" type="button" class="btn-secondary" style="padding:9px 8px; font-size:12px;">匯入 CSV</button>
+              <button id="exportJsonBtn" type="button" class="btn-secondary" style="padding:9px 8px; font-size:12px;">匯出完整備份</button>
+            </div>
+            <button id="importJsonBtn" type="button" class="btn-secondary" style="padding:9px 8px; font-size:12px; width:100%;">還原完整備份 (JSON)</button>
+            <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+            <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+
+            <button id="clearLedgerBtn" type="button" class="settings-item-btn danger">
+              <span class="settings-item-left">
+                <span data-icon="trash-2" data-icon-class="icon icon-sm"></span>
+                <span>清空目前帳本支出記錄</span>
+              </span>
+              <span data-icon="chevron-right" data-icon-class="icon icon-xs"></span>
+            </button>
+          </div>
+          <p class="helper-text" style="text-align:center;">已改為雲端連線優先模式：連接 Google 試算表後每次開啟自動載入最新資料，本機快取僅供加速顯示。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Management Sheet -->
+    <div id="categorySheet" class="sheet-backdrop">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 class="sheet-title">自訂分類與顏色</h3>
+          <button id="closeCategorySheetBtn" type="button" class="close-btn" aria-label="關閉" data-icon="x"></button>
+        </div>
+        <div class="form-stack">
+          <form id="categoryForm" class="settings-box field-stack">
+            <input type="hidden" id="editCatId" value="" />
+            <div>
+              <label for="catNameInput" class="field-label-sm">分類名稱</label>
+              <input id="catNameInput" type="text" maxlength="12" class="text-input" placeholder="例如：寵物、健身、子女" required />
+            </div>
+            <div>
+              <label class="field-label-sm">選擇顏色</label>
+              <div id="catColorSwatches" class="color-row"></div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="cancelCatEditBtn" type="button" class="btn-secondary hidden">取消</button>
+              <button id="saveCatBtn" type="submit" class="btn-primary" style="padding:10px;">新增分類</button>
+            </div>
+          </form>
+          <div>
+            <p class="field-label">現有分類</p>
+            <div id="categoryMgmtList" class="mgmt-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shortcut Management Sheet -->
+    <div id="shortcutSheet" class="sheet-backdrop">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 class="sheet-title">管理常用快捷鍵</h3>
+          <button id="closeShortcutSheetBtn" type="button" class="close-btn" aria-label="關閉" data-icon="x"></button>
+        </div>
+        <div class="form-stack">
+          <form id="shortcutForm" class="settings-box field-stack">
+            <input type="hidden" id="editShortcutId" value="" />
+            <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:8px;">
+              <div>
+                <label for="scNameInput" class="field-label-sm">快捷名稱</label>
+                <input id="scNameInput" type="text" maxlength="16" class="text-input" placeholder="例如：港鐵返工" required />
+              </div>
+              <div>
+                <label for="scAmountInput" class="field-label-sm">金額 (HK$)</label>
+                <input id="scAmountInput" type="number" step="0.01" min="0.01" class="text-input tabular-nums" placeholder="18.5" required />
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label for="scCategorySelect" class="field-label-sm">分類</label>
+                <select id="scCategorySelect" class="select-input"></select>
+              </div>
+              <div>
+                <label for="scPaymentSelect" class="field-label-sm">付款方式</label>
+                <select id="scPaymentSelect" class="select-input"></select>
+              </div>
+            </div>
+            <div>
+              <label for="scNoteInput" class="field-label-sm">備註（選填）</label>
+              <input id="scNoteInput" type="text" maxlength="40" class="text-input" placeholder="預設同快捷名稱" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="cancelScEditBtn" type="button" class="btn-secondary hidden">取消</button>
+              <button id="saveScBtn" type="submit" class="btn-primary" style="padding:10px;">新增快捷鍵</button>
+            </div>
+          </form>
+          <div>
+            <p class="field-label">已儲存快捷鍵（首頁一按即記帳）</p>
+            <div id="shortcutMgmtList" class="mgmt-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ledger Management Sheet -->
+    <div id="ledgerSheet" class="sheet-backdrop">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 class="sheet-title">管理多帳本</h3>
+          <button id="closeLedgerSheetBtn" type="button" class="close-btn" aria-label="關閉" data-icon="x"></button>
+        </div>
+        <div class="form-stack">
+          <form id="ledgerForm" class="settings-box field-stack">
+            <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:8px;">
+              <div>
+                <label for="newLedgerNameInput" class="field-label-sm">帳本名稱</label>
+                <input id="newLedgerNameInput" type="text" maxlength="16" class="text-input" placeholder="例如：日本旅行、合租" required />
+              </div>
+              <div>
+                <label for="newLedgerBudgetInput" class="field-label-sm">每月預算 (HK$)</label>
+                <input id="newLedgerBudgetInput" type="number" min="100" step="100" class="text-input tabular-nums" value="8000" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" style="padding:10px;">新增帳本</button>
+          </form>
+          <div>
+            <p class="field-label">我的帳本</p>
+            <div id="ledgerMgmtList" class="mgmt-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Google Sheet Two-Way Sync Sheet -->
+    <div id="syncSheet" class="sheet-backdrop">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 class="sheet-title">Google 試算表雙向同步</h3>
+          <button id="closeSyncSheetBtn" type="button" class="close-btn" aria-label="關閉" data-icon="x"></button>
+        </div>
+        <div class="form-stack">
+          <div class="settings-box field-stack">
+            <div>
+              <label for="syncUrlInput" class="field-label-sm">Apps Script 網頁應用程式網址（Web App URL）</label>
+              <input id="syncUrlInput" type="url" class="text-input" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <label class="toggle-row">
+              <span>開啟 App 及修改記錄時自動同步</span>
+              <input id="autoSyncToggle" type="checkbox" style="width:18px; height:18px; accent-color:#10b981;" />
+            </label>
+            <div style="display:flex; gap:8px;">
+              <button id="saveSyncUrlBtn" type="button" class="btn-secondary" style="flex:1;">儲存網址</button>
+              <button id="syncNowBtn" type="button" class="btn-primary" style="flex:1.2; padding:10px;">立即雙向同步</button>
+            </div>
+            <p id="lastSyncText" class="helper-text">狀態：尚未連接（目前為純本機離線模式）</p>
+          </div>
+
+          <div class="settings-box field-stack">
+            <p class="field-label" style="margin:0;">
+              <span>1 分鐘設定步驟（一次性）</span>
+              <button id="copyGasCodeBtn" type="button" class="section-link" style="font-size:11px;">複製程式碼</button>
+            </p>
+            <p class="helper-text">
+              1. 打開你的 Google 試算表（分頁名：「支出明細」）<br>
+              2. 上方選單「擴充功能 → Apps Script」貼上下方程式碼並儲存<br>
+              3. 按「部署 → 新增部署作業 → 網頁應用程式」（誰可以存取揀「所有人」），將所得網址貼上上面即可雙向同步！
+            </p>
+            <textarea id="gasCodePreview" class="code-box" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Share Ledger Sheet -->
+    <div id="shareSheet" class="sheet-backdrop">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 class="sheet-title">分享帳本 / 共同記帳</h3>
+          <button id="closeShareSheetBtn" type="button" class="close-btn" aria-label="關閉" data-icon="x"></button>
+        </div>
+        <div class="form-stack">
+          <div class="settings-box field-stack">
+            <p class="field-label" style="margin:0;">方式一：即時共同記帳連結（推薦）</p>
+            <p class="helper-text">需要已連接 Google 試算表同步。對方打開連結後，會自動連去同一個 Google 試算表同帳本，睇到所有記錄兼一齊新增修改！</p>
+            <button id="copyCollabLinkBtn" type="button" class="btn-primary" style="padding:10px;">複製共同記帳連結</button>
+          </div>
+          <div class="settings-box field-stack">
+            <p class="field-label" style="margin:0;">方式二：離線快照分享連結</p>
+            <p class="helper-text">將目前帳本嘅支出記錄打包成連結傳俾對方。對方打開後可一鍵匯入到自己 App 入面睇或繼續記帳（無需試算表）。</p>
+            <button id="copySnapshotLinkBtn" type="button" class="btn-secondary">複製目前帳本快照連結</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auto / Semi-Auto Guide Sheet -->
+    <div id="autoGuideSheet" class="sheet-backdrop">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 class="sheet-title">付款後自動 / 半自動記帳</h3>
+          <button id="closeAutoGuideBtn" type="button" class="close-btn" aria-label="關閉" data-icon="x"></button>
+        </div>
+        <div class="form-stack">
+          <div class="settings-box field-stack">
+            <p class="field-label" style="margin:0;">方式一：App 內貼上訊息辨識</p>
+            <p class="helper-text">撳「+」新增支出時，最頂有個「貼上付款訊息」框。複製銀行 SMS、PayMe、AlipayHK 或轉數快通知貼入去，撳「自動辨識」就會自動填好金額、付款方式、商戶同推測分類。</p>
+          </div>
+          <div class="settings-box field-stack">
+            <p class="field-label" style="margin:0;">
+              <span>方式二：網址自動記帳（iPhone 捷徑 / Android MacroDroid）</span>
+              <button id="copyAutoUrlBtn" type="button" class="section-link" style="font-size:11px;">複製範本</button>
+            </p>
+            <p class="helper-text">將下面網址嘅參數換成捷徑自動讀取到嘅「金額」同「商戶」，一打開網址就會即刻幫你記帳：</p>
+            <textarea id="autoUrlPreview" class="code-box" style="height:68px;" readonly></textarea>
+            <p class="helper-text">想先檢查再撳儲存？只要刪走最後嘅 <code>&amp;auto=1</code> 就會自動彈出已填好資料嘅確認畫面。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="sheet-backdrop center-modal">
+      <div class="confirm-card">
+        <h4 id="confirmTitle" class="confirm-title">確認操作</h4>
+        <p id="confirmMessage" class="confirm-msg"></p>
+        <div class="confirm-actions">
+          <button id="confirmCancelBtn" type="button" class="btn-cancel">取消</button>
+          <button id="confirmOkBtn" type="button" class="btn-confirm-danger">確認</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast-msg"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'hk_daily_expense_tracker_v1';
+
+      const ICON_PATHS = {
+        'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+        'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+        'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+        'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+        'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+        'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+        'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+        'pie-chart': '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+        'home': '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+        'list': '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
+        'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        'settings': '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+        'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+        'receipt': '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+        'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+        'train-front': '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+        'shopping-bag': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+        'coffee': '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/>',
+        'gamepad-2': '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+        'heart-pulse': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+        'tag': '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+        'share-2': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+        'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+        'book-open': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        'palette': '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+        'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        'smartphone': '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+        'edit-2': '<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>'
+      };
+
+      const COLOR_SWATCHES = ['#f97316', '#38bdf8', '#ec4899', '#eab308', '#a78bfa', '#10b981', '#f43f5e', '#2dd4bf', '#fb7185', '#94a3b8'];
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'food', name: '飲食', icon: 'utensils', color: '#f97316' },
+        { id: 'transport', name: '交通', icon: 'train-front', color: '#38bdf8' },
+        { id: 'shopping', name: '購物', icon: 'shopping-bag', color: '#ec4899' },
+        { id: 'coffee', name: '飲品', icon: 'coffee', color: '#eab308' },
+        { id: 'entertainment', name: '娛樂', icon: 'gamepad-2', color: '#a78bfa' },
+        { id: 'housing', name: '居住', icon: 'home', color: '#10b981' },
+        { id: 'health', name: '醫療', icon: 'heart-pulse', color: '#f43f5e' },
+        { id: 'other', name: '其他', icon: 'tag', color: '#94a3b8' }
+      ];
+
+      const PAYMENT_METHODS = ['八達通', 'PayMe', 'AlipayHK', '信用卡', '現金', 'FPS'];
+
+      const GAS_SCRIPT_CODE = `// 貼上到 Google 試算表：擴充功能 → Apps Script → 部署為網頁應用程式（誰可以存取：所有人）
+const SHEET_NAME = '支出明細';
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(['ID', '帳本', '日期', '分類', '金額(HK$)', '付款方式', '備註', '更新時間']);
+  }
+  return sh;
+}
+
+function doGet() {
+  const sh = getSheet();
+  const rows = sh.getDataRange().getValues();
+  const data = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0]) continue;
+    let dateStr = r[2];
+    if (dateStr instanceof Date) {
+      dateStr = Utilities.formatDate(dateStr, 'Asia/Hong_Kong', 'yyyy-MM-dd');
+    } else if (typeof dateStr === 'string' && dateStr.length > 10) {
+      const pd = new Date(dateStr);
+      if (!isNaN(pd.getTime())) dateStr = Utilities.formatDate(pd, 'Asia/Hong_Kong', 'yyyy-MM-dd');
+    }
+    data.push({
+      id: String(r[0]),
+      ledger: String(r[1] || '個人支出'),
+      date: String(dateStr),
+      categoryName: String(r[3] || '其他'),
+      amount: Number(r[4]) || 0,
+      payment: String(r[5] || '其他'),
+      note: String(r[6] || ''),
+      updatedAt: String(r[7] || '')
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, data: data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const sh = getSheet();
+  if (body.action === 'replaceAll' && Array.isArray(body.rows)) {
+    const last = sh.getLastRow();
+    if (last > 1) sh.getRange(2, 1, last - 1, 8).clearContent();
+    if (body.rows.length > 0) {
+      const vals = body.rows.map(r => [r.id, r.ledger, r.date, r.categoryName, Number(r.amount) || 0, r.payment, r.note || '', r.updatedAt || new Date().toISOString()]);
+      sh.getRange(2, 1, vals.length, 8).setValues(vals);
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function normalizeDateStr(raw) {
+        if (!raw) return getTodayStr();
+        if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+          return `${raw.getFullYear()}-${String(raw.getMonth() + 1).padStart(2, '0')}-${String(raw.getDate()).padStart(2, '0')}`;
+        }
+        const str = String(raw).trim();
+        // Already YYYY-MM-DD
+        const iso = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (iso) {
+          return `${iso[1]}-${String(iso[2]).padStart(2, '0')}-${String(iso[3]).padStart(2, '0')}`;
+        }
+        // Full JS Date string or truncated "Sun Dec 27"
+        const monthMap = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+        const shortM = str.match(/(?:mon|tue|wed|thu|fri|sat|sun)\s+([a-z]{3})\s+(\d{1,2})(?:\s+(\d{4}))?/i);
+        if (shortM) {
+          const m = monthMap[shortM[1].toLowerCase()];
+          const d = parseInt(shortM[2], 10);
+          const y = shortM[3] ? parseInt(shortM[3], 10) : new Date().getFullYear();
+          if (m && d) {
+            return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          }
+        }
+        const parsed = new Date(str);
+        if (!Number.isNaN(parsed.getTime())) {
+          return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+        }
+        return getTodayStr();
+      }
+
+      function parseAmountNum(val) {
+        if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+        const cleaned = String(val || '').replace(/[^0-9.\-]/g, '');
+        const n = parseFloat(cleaned);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function getYesterdayStr() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = String(hex || '#94a3b8').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+        const n = parseInt(full, 16);
+        if (Number.isNaN(n)) return `rgba(148,163,184,${alpha})`;
+        return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+      }
+
+      function svgIcon(name, cls = 'icon icon-sm', strokeWidth = 2) {
+        const body = ICON_PATHS[name] || ICON_PATHS['tag'];
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${body}</svg>`;
+      }
+
+      function hydrateStaticIcons() {
+        document.querySelectorAll('[data-icon]').forEach(el => {
+          const name = el.getAttribute('data-icon');
+          const cls = el.getAttribute('data-icon-class') || 'icon icon-sm';
+          el.innerHTML = svgIcon(name, cls, name === 'plus' ? 2.5 : 2);
+        });
+      }
+
+      function createDefaultLedgers() {
+        return [
+          { id: 'personal', name: '個人支出', budget: 12000 },
+          { id: 'family', name: '拍拖支出', budget: 15000 }
+        ];
+      }
+
+      function createSampleExpenses() {
+        return [];
+      }
+
+      function createDefaultShortcuts() {
+        return [];
+      }
+
+      const now = new Date();
+      let state = {
+        ledgers: createDefaultLedgers(),
+        activeLedgerId: 'personal',
+        categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
+        shortcuts: createDefaultShortcuts(),
+        expenses: [],
+        syncUrl: '',
+        autoSync: true,
+        lastSyncAt: '',
+        viewYear: now.getFullYear(),
+        viewMonth: now.getMonth(),
+        activeTab: 'home',
+        filterCategory: 'all',
+        searchQuery: '',
+        selectedCategory: 'food',
+        selectedPayment: '八達通',
+        pickedCatColor: COLOR_SWATCHES[0]
+      };
+
+      let doughnutSlices = [];
+      let trendBars = [];
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      const BACKUP_KEY = 'hk_daily_expense_tracker_backup_v1';
+
+      function loadState() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) raw = localStorage.getItem(BACKUP_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.ledgers) && parsed.ledgers.length) {
+              state.ledgers = parsed.ledgers;
+              state.activeLedgerId = state.ledgers.some(l => l.id === parsed.activeLedgerId)
+                ? parsed.activeLedgerId
+                : parsed.ledgers[0].id;
+            } else {
+              state.ledgers = createDefaultLedgers();
+              if (typeof parsed.budget === 'number' && parsed.budget > 0) {
+                state.ledgers[0].budget = parsed.budget;
+              }
+              state.activeLedgerId = state.ledgers[0].id;
+            }
+            if (Array.isArray(parsed.categories) && parsed.categories.length) {
+              state.categories = parsed.categories;
+            }
+            if (Array.isArray(parsed.shortcuts)) {
+              state.shortcuts = parsed.shortcuts;
+            }
+            const ledgerIds = new Set(state.ledgers.map(l => l.id));
+            if (Array.isArray(parsed.expenses)) {
+              state.expenses = parsed.expenses.map(e => ({
+                ...e,
+                date: normalizeDateStr(e.date),
+                amount: parseAmountNum(e.amount),
+                ledgerId: (e.ledgerId && ledgerIds.has(e.ledgerId)) ? e.ledgerId : state.ledgers[0].id,
+                updatedAt: e.updatedAt || new Date().toISOString()
+              }));
+            }
+            state.ledgers = state.ledgers.map(l => l.name === '家庭支出' ? { ...l, name: '拍拖支出' } : l);
+            state.expenses = state.expenses.filter(e => !/^s([1-9]|1[01])$/.test(String(e.id || '')));
+            state.shortcuts = state.shortcuts.filter(sc => !['sc1', 'sc2', 'sc3'].includes(sc.id));
+            if (typeof parsed.syncUrl === 'string') state.syncUrl = parsed.syncUrl;
+            if (typeof parsed.autoSync === 'boolean') state.autoSync = parsed.autoSync;
+            if (typeof parsed.lastSyncAt === 'string') state.lastSyncAt = parsed.lastSyncAt;
+            return;
+          }
+        } catch (err) {
+          console.warn('localStorage read failed', err);
+        }
+        state.expenses = createSampleExpenses();
+      }
+
+      function saveState() {
+        try {
+          const serialized = JSON.stringify({
+            ledgers: state.ledgers,
+            activeLedgerId: state.activeLedgerId,
+            categories: state.categories,
+            shortcuts: state.shortcuts,
+            expenses: state.expenses,
+            syncUrl: state.syncUrl,
+            autoSync: state.autoSync,
+            lastSyncAt: state.lastSyncAt
+          });
+          localStorage.setItem(STORAGE_KEY, serialized);
+          if (state.expenses.length > 0) {
+            localStorage.setItem(BACKUP_KEY, serialized);
+          }
+        } catch (err) {
+          console.warn('localStorage save failed', err);
+        }
+      }
+
+      function getActiveLedger() {
+        return state.ledgers.find(l => l.id === state.activeLedgerId) || state.ledgers[0];
+      }
+
+      function getCategory(id) {
+        return state.categories.find(c => c.id === id) || state.categories[state.categories.length - 1] || DEFAULT_CATEGORIES[7];
+      }
+
+      function getCategoryByName(name) {
+        const clean = String(name || '').trim().toLowerCase();
+        return state.categories.find(c => c.name.toLowerCase() === clean) || null;
+      }
+
+      function ensureLedgerByName(name) {
+        const clean = String(name || '個人支出').trim() || '個人支出';
+        let found = state.ledgers.find(l => l.name === clean);
+        if (!found) {
+          found = { id: 'ld_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: clean, budget: 10000 };
+          state.ledgers.push(found);
+        }
+        return found;
+      }
+
+      function formatMoney(num, decimals = 2) {
+        const val = Number.isFinite(num) ? num : 0;
+        return val.toLocaleString('en-HK', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      }
+
+      function formatMoneyCompact(num) {
+        const val = Number.isFinite(num) ? num : 0;
+        return Number.isInteger(val) ? formatMoney(val, 0) : formatMoney(val, 2);
+      }
+
+      function getMonthKey(year, monthIdx) {
+        return `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+      }
+
+      function getMonthExpenses() {
+        const prefix = getMonthKey(state.viewYear, state.viewMonth);
+        return state.expenses
+          .filter(e => e.ledgerId === state.activeLedgerId && typeof e.date === 'string' && e.date.startsWith(prefix))
+          .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+      }
+
+      function formatDateHeading(dateStr) {
+        if (dateStr === getTodayStr()) return `今日 (${dateStr.slice(5).replace('-', '/')})`;
+        if (dateStr === getYesterdayStr()) return `昨日 (${dateStr.slice(5).replace('-', '/')})`;
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+        return `${Number(parts[1])}月${Number(parts[2])}日 (星期${weekdays[d.getDay()]})`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function openConfirm(title, message, onConfirm, isDanger = true) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.className = isDanger ? 'btn-confirm-danger' : 'btn-confirm-emerald';
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        confirmCallback = null;
+        document.getElementById('confirmModal').classList.remove('open');
+      }
+
+      function updateSyncIndicator(status) {
+        const dot = document.getElementById('syncStatusDot');
+        dot.className = 'sync-dot';
+        if (status === 'syncing') {
+          dot.classList.add('syncing');
+          dot.title = '同步中...';
+        } else if (state.syncUrl) {
+          dot.classList.add('online');
+          dot.title = '已連接 Google 試算表';
+        } else {
+          dot.title = '純本機離線模式';
+        }
+        const txt = document.getElementById('lastSyncText');
+        if (txt) {
+          if (!state.syncUrl) {
+            txt.textContent = '狀態：尚未連接（目前僅暫存於本機）';
+          } else if (status === 'syncing') {
+            txt.textContent = '狀態：正在與 Google 試算表同步...';
+          } else if (state.lastSyncAt) {
+            txt.textContent = `狀態：已連線雲端 · 上次同步 ${state.lastSyncAt}`;
+          } else {
+            txt.textContent = '狀態：已設定網址，按「立即雙向同步」開始';
+          }
+        }
+        const banner = document.getElementById('cloudStatusBanner');
+        const bText = document.getElementById('cloudBannerText');
+        if (banner && bText) {
+          banner.className = 'cloud-banner';
+          if (!state.syncUrl) {
+            bText.textContent = '尚未連接 Google 試算表 · 按此設定雲端同步，避免手機更新遺失資料';
+          } else if (status === 'syncing') {
+            banner.classList.add('online');
+            bText.textContent = '正在同步最新雲端資料...';
+          } else if (status === 'error') {
+            banner.classList.add('error');
+            bText.textContent = '雲端同步失敗（請檢查網絡或試算表權限）· 按此重試';
+          } else {
+            banner.classList.add('online');
+            bText.textContent = state.lastSyncAt
+              ? `已連線 Google 試算表 · 最新同步 ${state.lastSyncAt}`
+              : '已連線 Google 試算表 · 按此同步';
+          }
+        }
+      }
+
+      // Google Sheets Two-Way Sync via Apps Script Web App
+      async function syncWithGoogleSheet(mode = 'both') {
+        if (!state.syncUrl || !state.syncUrl.startsWith('http')) {
+          showToast('請先設定 Apps Script 網址');
+          return;
+        }
+        updateSyncIndicator('syncing');
+        try {
+          if (mode === 'both' || mode === 'pull') {
+            const res = await fetch(state.syncUrl + (state.syncUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+            const json = await res.json();
+            if (json && json.ok && Array.isArray(json.data) && json.data.length > 0 && mode === 'pull') {
+              // Sheet overwrites local so edits made in Sheets reflect immediately in App
+              state.expenses = json.data.map(row => {
+                const ledger = ensureLedgerByName(row.ledger);
+                let cat = getCategoryByName(row.categoryName);
+                if (!cat) {
+                  cat = {
+                    id: 'cat_' + Math.random().toString(36).slice(2, 8),
+                    name: row.categoryName || '其他',
+                    icon: 'tag',
+                    color: COLOR_SWATCHES[state.categories.length % COLOR_SWATCHES.length]
+                  };
+                  state.categories.push(cat);
+                }
+                return {
+                  id: row.id,
+                  ledgerId: ledger.id,
+                  date: normalizeDateStr(row.date),
+                  category: cat.id,
+                  amount: parseAmountNum(row.amount),
+                  payment: row.payment || '現金',
+                  note: row.note || '',
+                  updatedAt: row.updatedAt || new Date().toISOString()
+                };
+              });
+              saveState();
+              renderAll();
+            } else if (json && json.ok && Array.isArray(json.data) && mode === 'both') {
+              // Merge by ID using latest updatedAt (sheet wins if edited without newer local timestamp)
+              const localMap = new Map(state.expenses.map(e => [e.id, e]));
+              const sheetMap = new Map();
+              json.data.forEach(row => {
+                const ledger = ensureLedgerByName(row.ledger);
+                let cat = getCategoryByName(row.categoryName);
+                if (!cat) {
+                  cat = {
+                    id: 'cat_' + Math.random().toString(36).slice(2, 8),
+                    name: row.categoryName || '其他',
+                    icon: 'tag',
+                    color: COLOR_SWATCHES[state.categories.length % COLOR_SWATCHES.length]
+                  };
+                  state.categories.push(cat);
+                }
+                const mapped = {
+                  id: row.id,
+                  ledgerId: ledger.id,
+                  date: normalizeDateStr(row.date),
+                  category: cat.id,
+                  amount: parseAmountNum(row.amount),
+                  payment: row.payment || '現金',
+                  note: row.note || '',
+                  updatedAt: row.updatedAt || ''
+                };
+                sheetMap.set(row.id, mapped);
+                const existing = localMap.get(row.id);
+                if (!existing) {
+                  localMap.set(row.id, mapped);
+                } else {
+                  const tLocal = Date.parse(existing.updatedAt || '') || 0;
+                  const tSheet = Date.parse(mapped.updatedAt || '') || 0;
+                  if (tSheet >= tLocal) {
+                    localMap.set(row.id, mapped);
+                  }
+                }
+              });
+              state.expenses = Array.from(localMap.values());
+            }
+          }
+
+          if (mode === 'both' || mode === 'push') {
+            const payload = {
+              action: 'replaceAll',
+              rows: state.expenses.map(e => {
+                const l = state.ledgers.find(x => x.id === e.ledgerId) || state.ledgers[0];
+                const c = getCategory(e.category);
+                return {
+                  id: e.id,
+                  ledger: l.name,
+                  date: e.date,
+                  categoryName: c.name,
+                  amount: Number(e.amount) || 0,
+                  payment: e.payment,
+                  note: e.note || '',
+                  updatedAt: e.updatedAt || new Date().toISOString()
+                };
+              })
+            };
+            await fetch(state.syncUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+          }
+
+          const d = new Date();
+          state.lastSyncAt = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          saveState();
+          renderAll();
+          updateSyncIndicator('ok');
+          showToast('已與 Google 試算表完成同步');
+        } catch (err) {
+          console.warn('Sync failed', err);
+          updateSyncIndicator('error');
+          showToast('同步失敗，請檢查網絡或 Apps Script 權限');
+        }
+      }
+
+      // Offline Smart SMS / Payment Message Parser
+      function parsePaymentText(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+
+        let amount = null;
+        const amtPatterns = [
+          /(?:HKD|HK\$|\$|港幣|金額[：:\s]*|消費[：:\s]*|付款[：:\s]*|轉帳[：:\s]*|扣除[：:\s]*)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i,
+          /([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2}))\s*(?:元|HKD)/i
+        ];
+        for (const p of amtPatterns) {
+          const m = text.match(p);
+          if (m && m[1]) {
+            amount = parseFloat(m[1].replace(/,/g, ''));
+            break;
+          }
+        }
+
+        // Payment method detection
+        let payment = state.selectedPayment;
+        if (/八達通|octopus/i.test(text)) payment = '八達通';
+        else if (/payme/i.test(text)) payment = 'PayMe';
+        else if (/alipay|支付寶/i.test(text)) payment = 'AlipayHK';
+        else if (/fps|轉數快/i.test(text)) payment = 'FPS';
+        else if (/信用卡|credit|visa|master|apple pay/i.test(text)) payment = '信用卡';
+        else if (/現金|cash/i.test(text)) payment = '現金';
+
+        // Date detection (YYYY-MM-DD or MM/DD)
+        let date = getTodayStr();
+        const fullDate = text.match(/(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})/);
+        if (fullDate) {
+          date = `${fullDate[1]}-${String(fullDate[2]).padStart(2, '0')}-${String(fullDate[3]).padStart(2, '0')}`;
+        }
+
+        // Merchant / note extraction
+        let note = '';
+        const merchMatch = text.match(/(?:於|商戶[：:\s]*|向|at\s+)([^\s，,。\.HKD]{2,24})/i);
+        if (merchMatch && merchMatch[1]) {
+          note = merchMatch[1].replace(/消費|付款|港幣|交易/g, '').trim();
+        }
+        if (!note) note = text.slice(0, 28);
+
+        // Guess category (checks user custom categories first, then keywords)
+        let category = state.selectedCategory;
+        for (const c of state.categories) {
+          if (text.includes(c.name)) {
+            category = c.id;
+            break;
+          }
+        }
+        if (/譚仔|麥當勞|大家樂|大快活|茶餐廳|餐廳|午餐|晚餐|早餐|米線|壽司|拉麵|food|uber\s*eats|foodpanda|keeta/i.test(text)) {
+          category = state.categories.find(c => c.id === 'food' || c.name.includes('飲'))?.id || category;
+        } else if (/咖啡|coffee|starbucks|luckin|茶|手搖/i.test(text)) {
+          category = state.categories.find(c => c.id === 'coffee')?.id || category;
+        } else if (/港鐵|mtr|巴士|小巴|的士|uber|交通|隧道|停車場|油/i.test(text)) {
+          category = state.categories.find(c => c.id === 'transport')?.id || category;
+        } else if (/惠康|百佳|超市|uniqlo|淘寶|amazon|購物|mall|ikea/i.test(text)) {
+          category = state.categories.find(c => c.id === 'shopping')?.id || category;
+        } else if (/戲院|netflix|spotify|遊戲|cinema|娛樂/i.test(text)) {
+          category = state.categories.find(c => c.id === 'entertainment')?.id || category;
+        } else if (/電費|水費|寬頻|租金|管理費|煤氣|電話費/i.test(text)) {
+          category = state.categories.find(c => c.id === 'housing')?.id || category;
+        } else if (/診所|醫生|醫院|藥房|萬寧|屈臣氏/i.test(text)) {
+          category = state.categories.find(c => c.id === 'health')?.id || category;
+        }
+
+        return { amount, payment, date, note, category };
+      }
+
+      // Rendering
+      function renderLedgerBar() {
+        const bar = document.getElementById('ledgerBar');
+        bar.innerHTML = state.ledgers.map(l => {
+          const active = l.id === state.activeLedgerId ? 'active' : '';
+          return `<button type="button" data-switch-ledger="${escapeHtml(l.id)}" class="ledger-pill ${active}">${escapeHtml(l.name)}</button>`;
+        }).join('') + `<button type="button" id="quickAddLedgerPill" class="ledger-pill ledger-add-pill">${svgIcon('plus', 'icon icon-xs')}<span>新增帳本</span></button>`;
+      }
+
+      function renderHomeShortcuts() {
+        const el = document.getElementById('homeShortcutsBar');
+        if (!state.shortcuts.length) {
+          el.innerHTML = `<button type="button" id="inlineAddShortcutBtn" class="shortcut-add-btn">${svgIcon('plus', 'icon icon-xs')}<span>新增第一個快捷鍵</span></button>`;
+          return;
+        }
+        el.innerHTML = state.shortcuts.map(sc => {
+          const cat = getCategory(sc.category);
+          return `
+            <button type="button" data-run-sc="${escapeHtml(sc.id)}" class="shortcut-chip">
+              <span class="shortcut-dot" style="background:${hexToRgba(cat.color, 0.2)}; color:${cat.color}">
+                ${svgIcon(cat.icon, 'icon icon-xs')}
+              </span>
+              <div>
+                <p class="shortcut-name">${escapeHtml(sc.name)}</p>
+                <p class="shortcut-meta tabular-nums">$${formatMoneyCompact(sc.amount)} · ${escapeHtml(sc.payment)}</p>
+              </div>
+            </button>
+          `;
+        }).join('') + `<button type="button" id="inlineAddShortcutBtn" class="shortcut-add-btn">${svgIcon('plus', 'icon icon-xs')}<span>新增</span></button>`;
+      }
+
+      function buildTransactionCardHtml(item) {
+        const cat = getCategory(item.category);
+        const noteText = item.note ? escapeHtml(item.note) : cat.name;
+        return `
+          <button type="button" data-edit-id="${escapeHtml(item.id)}" class="tx-row">
+            <div class="tx-row-left">
+              <div class="tx-icon-box" style="background:${hexToRgba(cat.color, 0.18)}; color:${cat.color}">
+                ${svgIcon(cat.icon, 'icon icon-md')}
+              </div>
+              <div class="tx-meta">
+                <p class="tx-note">${noteText}</p>
+                <p class="tx-sub">
+                  <span>${escapeHtml(cat.name)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(item.payment)}</span>
+                </p>
+              </div>
+            </div>
+            <span class="tx-amt tabular-nums">-HK$${formatMoneyCompact(item.amount)}</span>
+          </button>
+        `;
+      }
+
+      function renderGroupedList(container, items, emptyText) {
+        if (!items.length) {
+          container.innerHTML = `
+            <div class="empty-card">
+              <div style="opacity:0.45">${svgIcon('receipt', 'icon icon-xl')}</div>
+              <p>${escapeHtml(emptyText)}</p>
+            </div>
+          `;
+          return;
+        }
+        const groups = {};
+        items.forEach(item => {
+          if (!groups[item.date]) groups[item.date] = [];
+          groups[item.date].push(item);
+        });
+        const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+        container.innerHTML = sortedDates.map(date => {
+          const list = groups[date];
+          const dayTotal = list.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+          return `
+            <div class="tx-group-card">
+              <div class="tx-group-head">
+                <span class="tx-group-date">${escapeHtml(formatDateHeading(date))}</span>
+                <span class="tx-group-subtotal tabular-nums">小計 HK$${formatMoneyCompact(dayTotal)}</span>
+              </div>
+              <div>${list.map(buildTransactionCardHtml).join('')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderHome(monthItems) {
+        const ledger = getActiveLedger();
+        const total = monthItems.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const budget = ledger.budget || 12000;
+        const pct = budget > 0 ? Math.min(100, Math.round((total / budget) * 100)) : 0;
+        const rawPct = budget > 0 ? Math.round((total / budget) * 100) : 0;
+        const remaining = budget - total;
+
+        document.getElementById('heroLedgerLabel').textContent = `${ledger.name} · 本月總支出`;
+        document.getElementById('monthTotalText').textContent = formatMoney(total, 2);
+        document.getElementById('budgetPercentText').textContent = `${rawPct}%`;
+        document.getElementById('budgetCapText').textContent = `每月預算 HK$${formatMoneyCompact(budget)}`;
+        document.getElementById('monthCountText').textContent = `共 ${monthItems.length} 筆記錄`;
+
+        const bar = document.getElementById('budgetBar');
+        bar.style.width = `${pct}%`;
+        bar.className = 'progress-fill';
+        if (rawPct >= 100) {
+          bar.classList.add('over');
+          document.getElementById('budgetRemainingText').textContent = `已超支 HK$${formatMoneyCompact(Math.abs(remaining))}`;
+        } else if (rawPct >= 80) {
+          bar.classList.add('warn');
+          document.getElementById('budgetRemainingText').textContent = `剩餘預算 HK$${formatMoneyCompact(remaining)}`;
+        } else {
+          document.getElementById('budgetRemainingText').textContent = `剩餘預算 HK$${formatMoneyCompact(remaining)}`;
+        }
+
+        const todayStr = getTodayStr();
+        const todaySpent = state.expenses
+          .filter(e => e.ledgerId === state.activeLedgerId && e.date === todayStr)
+          .reduce((s, e) => s + Number(e.amount || 0), 0);
+        document.getElementById('todaySpentText').textContent = `HK$${formatMoneyCompact(todaySpent)}`;
+
+        const dNow = new Date();
+        const isCurrentMonth = state.viewYear === dNow.getFullYear() && state.viewMonth === dNow.getMonth();
+        const daysElapsed = isCurrentMonth ? Math.max(1, dNow.getDate()) : new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        document.getElementById('dailyAvgText').textContent = `HK$${formatMoneyCompact(total / daysElapsed)}`;
+
+        renderHomeShortcuts();
+
+        const catTotals = {};
+        monthItems.forEach(e => {
+          catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount || 0);
+        });
+        const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const topListEl = document.getElementById('topCategoriesList');
+        if (!sortedCats.length) {
+          topListEl.innerHTML = `<p class="empty-inline">暫無分類資料，按下方「+」開始記帳</p>`;
+        } else {
+          topListEl.innerHTML = sortedCats.map(([catId, sum]) => {
+            const cat = getCategory(catId);
+            const share = total > 0 ? Math.round((sum / total) * 100) : 0;
+            return `
+              <div class="top-cat-tile">
+                <div class="top-cat-icon" style="background:${hexToRgba(cat.color, 0.2)}; color:${cat.color}">
+                  ${svgIcon(cat.icon, 'icon icon-sm')}
+                </div>
+                <p class="top-cat-name">${escapeHtml(cat.name)}</p>
+                <p class="top-cat-sum tabular-nums">$${formatMoneyCompact(sum)}</p>
+                <p class="top-cat-pct tabular-nums">${share}%</p>
+              </div>
+            `;
+          }).join('');
+        }
+
+        renderGroupedList(
+          document.getElementById('recentTransactionsContainer'),
+          monthItems.slice(0, 6),
+          '呢個帳本今個月未有記錄，撳「+」或快捷鍵記帳'
+        );
+      }
+
+      function renderFilterChips() {
+        const container = document.getElementById('filterCategoryChips');
+        const chips = [{ id: 'all', name: '全部' }, ...state.categories];
+        container.innerHTML = chips.map(c => {
+          const active = state.filterCategory === c.id ? 'active' : '';
+          return `<button type="button" data-filter-cat="${escapeHtml(c.id)}" class="filter-chip ${active}">${escapeHtml(c.name)}</button>`;
+        }).join('');
+      }
+
+      function renderRecords(monthItems) {
+        renderFilterChips();
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = monthItems.filter(item => {
+          const catMatch = state.filterCategory === 'all' || item.category === state.filterCategory;
+          if (!catMatch) return false;
+          if (!q) return true;
+          const catName = getCategory(item.category).name.toLowerCase();
+          return (
+            (item.note || '').toLowerCase().includes(q) ||
+            (item.payment || '').toLowerCase().includes(q) ||
+            catName.includes(q)
+          );
+        });
+        const total = filtered.reduce((s, e) => s + Number(e.amount || 0), 0);
+        document.getElementById('filteredCountText').textContent = `顯示 ${filtered.length} 筆記錄`;
+        document.getElementById('filteredTotalText').textContent = `合計 HK$${formatMoney(total, 2)}`;
+        renderGroupedList(document.getElementById('allTransactionsContainer'), filtered, '搵唔到符合條件嘅支出記錄');
+      }
+
+      function drawDoughnutChart(sortedCats, total) {
+        const box = document.getElementById('doughnutBox');
+        const canvas = document.getElementById('categoryChart');
+        const legend = document.getElementById('categoryLegend');
+        const emptyEl = document.getElementById('chartEmptyState');
+        const tooltip = document.getElementById('doughnutTooltip');
+        tooltip.classList.remove('show');
+        doughnutSlices = [];
+
+        if (!sortedCats.length || total <= 0) {
+          box.classList.add('hidden');
+          legend.classList.add('hidden');
+          emptyEl.classList.add('show');
+          return;
+        }
+        box.classList.remove('hidden');
+        legend.classList.remove('hidden');
+        emptyEl.classList.remove('show');
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const size = 210;
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, size, size);
+
+        const cx = size / 2, cy = size / 2, outerR = 92, innerR = 59;
+        const gapAngle = sortedCats.length > 1 ? 0.03 : 0;
+        let startAngle = -Math.PI / 2;
+
+        sortedCats.forEach(([catId, sum]) => {
+          const cat = getCategory(catId);
+          const sliceAngle = (sum / total) * Math.PI * 2;
+          const endAngle = startAngle + sliceAngle;
+          const ds = startAngle + gapAngle / 2;
+          const de = Math.max(ds + 0.005, endAngle - gapAngle / 2);
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR, ds, de);
+          ctx.arc(cx, cy, innerR, de, ds, true);
+          ctx.closePath();
+          ctx.fillStyle = cat.color;
+          ctx.fill();
+
+          doughnutSlices.push({ start: startAngle, end: endAngle, label: cat.name, sum, pct: ((sum / total) * 100).toFixed(1) });
+          startAngle = endAngle;
+        });
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('本月總支出', cx, cy - 10);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 17px system-ui, -apple-system, sans-serif';
+        ctx.fillText('$' + formatMoneyCompact(total), cx, cy + 10);
+
+        legend.innerHTML = sortedCats.map(([catId, sum]) => {
+          const cat = getCategory(catId);
+          return `<span class="legend-item"><span class="legend-dot" style="background:${cat.color}"></span><span>${escapeHtml(cat.name)} ${Math.round((sum / total) * 100)}%</span></span>`;
+        }).join('');
+      }
+
+      function drawTrendChart(monthItems) {
+        const box = document.getElementById('trendBox');
+        const canvas = document.getElementById('trendChart');
+        const tooltip = document.getElementById('trendTooltip');
+        tooltip.classList.remove('show');
+        trendBars = [];
+
+        const width = Math.max(260, Math.round(box.clientWidth || 340));
+        const height = 205;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const dNow = new Date();
+        const isCurrentMonth = state.viewYear === dNow.getFullYear() && state.viewMonth === dNow.getMonth();
+        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        const endDay = isCurrentMonth ? dNow.getDate() : daysInMonth;
+        const startDay = Math.max(1, endDay - 9);
+        const prefix = getMonthKey(state.viewYear, state.viewMonth);
+
+        const labels = [], values = [];
+        for (let d = startDay; d <= endDay; d++) {
+          const dStr = `${prefix}-${String(d).padStart(2, '0')}`;
+          labels.push(`${d}日`);
+          values.push(Number(monthItems.filter(e => e.date === dStr).reduce((acc, e) => acc + Number(e.amount || 0), 0).toFixed(2)));
+        }
+
+        const rawMax = Math.max(...values, 100);
+        const yMax = Math.ceil(rawMax / 100) * 100;
+        const padL = 42, padR = 10, padT = 14, padB = 26;
+        const plotW = width - padL - padR, plotH = height - padT - padB;
+
+        ctx.font = '10px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const ratio = i / 4;
+          const y = padT + plotH - ratio * plotH;
+          ctx.strokeStyle = '#1b273b';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(width - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = '#8b9bb4';
+          ctx.fillText(`$${Math.round(yMax * ratio)}`, padL - 6, y);
+        }
+
+        const slotW = plotW / labels.length;
+        const barW = Math.min(22, slotW * 0.58);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        labels.forEach((lbl, i) => {
+          const val = values[i];
+          const x = padL + i * slotW + (slotW - barW) / 2;
+          const barH = Math.max(0, (val / yMax) * plotH);
+          const y = padT + plotH - barH;
+          if (val > 0) {
+            const r = Math.min(6, barW / 2, barH);
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.moveTo(x, y + r);
+            ctx.arcTo(x, y, x + r, y, r);
+            ctx.lineTo(x + barW - r, y);
+            ctx.arcTo(x + barW, y, x + barW, y + r, r);
+            ctx.lineTo(x + barW, padT + plotH);
+            ctx.lineTo(x, padT + plotH);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#243249';
+            ctx.fillRect(x, padT + plotH - 2, barW, 2);
+          }
+          trendBars.push({ x, w: barW, label: lbl, val });
+          ctx.fillStyle = '#8b9bb4';
+          ctx.fillText(lbl, x + barW / 2, padT + plotH + 8);
+        });
+      }
+
+      function renderStats(monthItems) {
+        const total = monthItems.reduce((s, e) => s + Number(e.amount || 0), 0);
+        document.getElementById('statsMonthTotalBadge').textContent = `HK$${formatMoneyCompact(total)}`;
+        const catTotals = {};
+        monthItems.forEach(e => { catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount || 0); });
+        const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+        drawDoughnutChart(sortedCats, total);
+        drawTrendChart(monthItems);
+
+        const rankEl = document.getElementById('categoryRankingList');
+        if (!sortedCats.length) {
+          rankEl.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:14px 0; margin:0;">暫無統計記錄</p>`;
+        } else {
+          rankEl.innerHTML = sortedCats.map(([catId, sum]) => {
+            const cat = getCategory(catId);
+            const pct = total > 0 ? Math.round((sum / total) * 100) : 0;
+            return `
+              <div class="rank-item">
+                <div class="rank-icon" style="background:${hexToRgba(cat.color, 0.2)}; color:${cat.color}">
+                  ${svgIcon(cat.icon, 'icon icon-sm')}
+                </div>
+                <div class="rank-body">
+                  <div class="rank-top">
+                    <span class="rank-name">${escapeHtml(cat.name)}</span>
+                    <span class="rank-val tabular-nums">HK$${formatMoneyCompact(sum)} <span class="rank-pct">(${pct}%)</span></span>
+                  </div>
+                  <div class="rank-track"><div class="rank-fill" style="width:${pct}%; background:${cat.color}"></div></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderSheetPickers() {
+        const catGrid = document.getElementById('categoryPickerGrid');
+        catGrid.innerHTML = state.categories.map(cat => {
+          const active = state.selectedCategory === cat.id ? 'active' : '';
+          return `
+            <button type="button" data-pick-cat="${escapeHtml(cat.id)}" class="pick-cat-btn ${active}">
+              <span class="pick-cat-icon" style="background:${hexToRgba(cat.color, 0.2)}; color:${cat.color}">
+                ${svgIcon(cat.icon, 'icon icon-sm')}
+              </span>
+              <span class="pick-cat-label">${escapeHtml(cat.name)}</span>
+            </button>
+          `;
+        }).join('') + `
+          <button type="button" id="gridAddCatBtn" class="pick-cat-btn add-new">
+            <span class="pick-cat-icon" style="background:var(--bg-surface-2); color:var(--text-muted)">
+              ${svgIcon('plus', 'icon icon-sm')}
+            </span>
+            <span class="pick-cat-label">自訂</span>
+          </button>
+        `;
+
+        document.getElementById('paymentPickerList').innerHTML = PAYMENT_METHODS.map(pm => {
+          const active = state.selectedPayment === pm ? 'active' : '';
+          return `<button type="button" data-pick-pay="${escapeHtml(pm)}" class="pick-pay-btn ${active}">${escapeHtml(pm)}</button>`;
+        }).join('');
+
+        const lSel = document.getElementById('ledgerSelect');
+        lSel.innerHTML = state.ledgers.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`).join('');
+        lSel.value = state.activeLedgerId;
+      }
+
+      function renderCategoryMgmt() {
+        const sw = document.getElementById('catColorSwatches');
+        sw.innerHTML = COLOR_SWATCHES.map(c => `
+          <button type="button" data-pick-color="${c}" class="color-swatch ${state.pickedCatColor.toLowerCase() === c.toLowerCase() ? 'active' : ''}" style="background:${c}" aria-label="${c}"></button>
+        `).join('') + `<input id="catCustomColorPicker" type="color" class="color-native" value="${escapeHtml(state.pickedCatColor)}" title="自訂顏色" />`;
+
+        document.getElementById('catCustomColorPicker').addEventListener('input', e => {
+          state.pickedCatColor = e.target.value;
+          sw.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
+        });
+
+        document.getElementById('categoryMgmtList').innerHTML = state.categories.map(cat => `
+          <div class="mgmt-row">
+            <div class="mgmt-row-left">
+              <span class="tx-icon-box" style="width:32px; height:32px; border-radius:10px; background:${hexToRgba(cat.color, 0.2)}; color:${cat.color}">
+                ${svgIcon(cat.icon, 'icon icon-sm')}
+              </span>
+              <div>
+                <p class="mgmt-row-title">${escapeHtml(cat.name)}</p>
+                <p class="mgmt-row-sub">${escapeHtml(cat.color)}</p>
+              </div>
+            </div>
+            <div class="mgmt-btn-group">
+              <button type="button" data-edit-cat="${escapeHtml(cat.id)}" class="mini-icon-btn" title="編輯">${svgIcon('edit-2', 'icon icon-xs')}</button>
+              <button type="button" data-del-cat="${escapeHtml(cat.id)}" class="mini-icon-btn danger" title="刪除">${svgIcon('trash-2', 'icon icon-xs')}</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderShortcutMgmt() {
+        document.getElementById('scCategorySelect').innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        document.getElementById('scPaymentSelect').innerHTML = PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        const list = document.getElementById('shortcutMgmtList');
+        if (!state.shortcuts.length) {
+          list.innerHTML = `<p class="helper-text" style="text-align:center; padding:8px;">尚未建立快捷鍵</p>`;
+          return;
+        }
+        list.innerHTML = state.shortcuts.map(sc => {
+          const cat = getCategory(sc.category);
+          return `
+            <div class="mgmt-row">
+              <div class="mgmt-row-left">
+                <span class="tx-icon-box" style="width:32px; height:32px; border-radius:10px; background:${hexToRgba(cat.color, 0.2)}; color:${cat.color}">
+                  ${svgIcon(cat.icon, 'icon icon-sm')}
+                </span>
+                <div>
+                  <p class="mgmt-row-title">${escapeHtml(sc.name)}</p>
+                  <p class="mgmt-row-sub tabular-nums">HK$${formatMoneyCompact(sc.amount)} · ${escapeHtml(cat.name)} · ${escapeHtml(sc.payment)}</p>
+                </div>
+              </div>
+              <div class="mgmt-btn-group">
+                <button type="button" data-del-sc="${escapeHtml(sc.id)}" class="mini-icon-btn danger" title="刪除">${svgIcon('trash-2', 'icon icon-xs')}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderLedgerMgmt() {
+        document.getElementById('ledgerMgmtList').innerHTML = state.ledgers.map(l => {
+          const count = state.expenses.filter(e => e.ledgerId === l.id).length;
+          return `
+            <div class="mgmt-row">
+              <div class="mgmt-row-left">
+                <span class="tx-icon-box" style="width:32px; height:32px; border-radius:10px; background:var(--emerald-bg); color:var(--emerald-400)">
+                  ${svgIcon('book-open', 'icon icon-sm')}
+                </span>
+                <div>
+                  <p class="mgmt-row-title">${escapeHtml(l.name)} ${l.id === state.activeLedgerId ? '<span style="color:var(--emerald-400); font-size:10px;">(目前)</span>' : ''}</p>
+                  <p class="mgmt-row-sub tabular-nums">預算 HK$${formatMoneyCompact(l.budget)} · ${count} 筆記錄</p>
+                </div>
+              </div>
+              <div class="mgmt-btn-group">
+                ${state.ledgers.length > 1 ? `<button type="button" data-del-ledger="${escapeHtml(l.id)}" class="mini-icon-btn danger" title="刪除">${svgIcon('trash-2', 'icon icon-xs')}</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        document.getElementById('monthLabel').textContent = `${state.viewYear}年${state.viewMonth + 1}月`;
+        renderLedgerBar();
+        updateSyncIndicator();
+
+        const monthItems = getMonthExpenses();
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === state.activeTab));
+        document.querySelectorAll('.tab-content').forEach(sec => sec.classList.toggle('active', sec.id === `tab-${state.activeTab}`));
+
+        if (state.activeTab === 'home') renderHome(monthItems);
+        else if (state.activeTab === 'records') renderRecords(monthItems);
+        else if (state.activeTab === 'stats') renderStats(monthItems);
+      }
+
+      function openSheet(id) { document.getElementById(id).classList.add('open'); }
+      function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+      function openExpenseSheet(editItem = null, prefill = null) {
+        const title = document.getElementById('expenseSheetTitle');
+        const deleteBtn = document.getElementById('deleteExpenseBtn');
+        const smartBox = document.getElementById('smartParseContainer');
+        document.getElementById('smartPasteInput').value = '';
+
+        if (editItem) {
+          title.textContent = '編輯支出';
+          smartBox.classList.add('hidden');
+          document.getElementById('editingId').value = editItem.id;
+          document.getElementById('amountInput').value = editItem.amount;
+          document.getElementById('dateInput').value = editItem.date;
+          document.getElementById('noteInput').value = editItem.note || '';
+          state.selectedCategory = editItem.category;
+          state.selectedPayment = editItem.payment;
+          deleteBtn.classList.remove('hidden');
+        } else {
+          title.textContent = '新增支出';
+          smartBox.classList.remove('hidden');
+          document.getElementById('editingId').value = '';
+          document.getElementById('amountInput').value = prefill && prefill.amount ? prefill.amount : '';
+          document.getElementById('dateInput').value = (prefill && prefill.date) ? prefill.date : getTodayStr();
+          document.getElementById('noteInput').value = (prefill && prefill.note) ? prefill.note : '';
+          state.selectedCategory = (prefill && prefill.category) ? prefill.category : (state.categories[0]?.id || 'food');
+          state.selectedPayment = (prefill && prefill.payment) ? prefill.payment : '八達通';
+          deleteBtn.classList.add('hidden');
+        }
+
+        renderSheetPickers();
+        if (editItem && editItem.ledgerId) {
+          document.getElementById('ledgerSelect').value = editItem.ledgerId;
+        }
+        openSheet('expenseSheet');
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (err) {
+          showToast('請手動全選複製');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        const ledger = getActiveLedger();
+        const items = getMonthExpenses();
+        if (!items.length) { showToast('今個月未有資料可以匯出'); return; }
+        const headers = ['帳本', '日期', '分類', '金額(HK$)', '付款方式', '備註'];
+        const rows = items.map(item => [
+          ledger.name,
+          item.date,
+          getCategory(item.category).name,
+          Number(item.amount).toFixed(2),
+          item.payment,
+          `"${String(item.note || '').replace(/"/g, '""')}"`
+        ]);
+        const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${ledger.name}_${getMonthKey(state.viewYear, state.viewMonth)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已匯出 CSV 檔案');
+      }
+
+      function parseCsvLine(line) {
+        const res = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQ) {
+            if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') inQ = false;
+            else cur += ch;
+          } else {
+            if (ch === '"') inQ = true;
+            else if (ch === ',') { res.push(cur); cur = ''; }
+            else cur += ch;
+          }
+        }
+        res.push(cur);
+        return res;
+      }
+
+      function importCsvFile(file) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length < 2) { showToast('CSV 檔案未有資料'); return; }
+            const header = parseCsvLine(lines[0]).map(h => h.trim());
+            const hasLedgerCol = header[0] === '帳本';
+            let added = 0;
+            for (let i = 1; i < lines.length; i++) {
+              const cols = parseCsvLine(lines[i]);
+              if (cols.length < 4) continue;
+              const ledgerName = hasLedgerCol ? (cols[0] || getActiveLedger().name) : getActiveLedger().name;
+              const date = (hasLedgerCol ? cols[1] : cols[0] || '').trim().slice(0, 10);
+              const catName = (hasLedgerCol ? cols[2] : cols[1] || '其他').trim();
+              const amt = parseFloat((hasLedgerCol ? cols[3] : cols[2] || '0').replace(/[^0-9.\-]/g, ''));
+              const payment = (hasLedgerCol ? cols[4] : cols[3] || '其他').trim();
+              const note = (hasLedgerCol ? cols[5] : cols[4] || '').trim();
+              if (!Number.isFinite(amt) || amt <= 0) continue;
+              const ledger = ensureLedgerByName(ledgerName);
+              let cat = getCategoryByName(catName);
+              if (!cat) {
+                cat = { id: 'cat_' + Date.now() + '_' + i, name: catName, icon: 'tag', color: COLOR_SWATCHES[state.categories.length % COLOR_SWATCHES.length] };
+                state.categories.push(cat);
+              }
+              state.expenses.push({
+                id: 'imp_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                ledgerId: ledger.id,
+                date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : getTodayStr(),
+                category: cat.id,
+                amount: amt,
+                payment,
+                note,
+                updatedAt: new Date().toISOString()
+              });
+              added++;
+            }
+            saveState();
+            renderAll();
+            const badge = document.getElementById('totalDbStatsBadge');
+            if (badge) badge.textContent = `全部帳本共 ${state.expenses.length} 筆`;
+            showToast(`已成功匯入 ${added} 筆 CSV 記錄`);
+          } catch (err) {
+            console.warn(err);
+            showToast('CSV 格式有誤，請檢查檔案');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function exportJsonBackup() {
+        const data = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          ledgers: state.ledgers,
+          activeLedgerId: state.activeLedgerId,
+          categories: state.categories,
+          shortcuts: state.shortcuts,
+          expenses: state.expenses,
+          syncUrl: state.syncUrl,
+          autoSync: state.autoSync
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `日常記帳完整備份_${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已匯出完整 JSON 備份');
+      }
+
+      function importJsonBackup(file) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (!Array.isArray(parsed.expenses)) { showToast('備份檔案格式不正確'); return; }
+            openConfirm('還原完整備份', `確定用備份檔案（共 ${parsed.expenses.length} 筆記錄）覆蓋目前資料？`, () => {
+              if (Array.isArray(parsed.ledgers) && parsed.ledgers.length) state.ledgers = parsed.ledgers;
+              if (parsed.activeLedgerId && state.ledgers.some(l => l.id === parsed.activeLedgerId)) state.activeLedgerId = parsed.activeLedgerId;
+              else state.activeLedgerId = state.ledgers[0].id;
+              if (Array.isArray(parsed.categories) && parsed.categories.length) state.categories = parsed.categories;
+              if (Array.isArray(parsed.shortcuts)) state.shortcuts = parsed.shortcuts;
+              state.expenses = parsed.expenses;
+              if (typeof parsed.syncUrl === 'string') state.syncUrl = parsed.syncUrl;
+              saveState();
+              closeSheet('settingsSheet');
+              renderAll();
+              showToast(`已還原 ${state.expenses.length} 筆記錄`);
+            }, false);
+          } catch (err) {
+            console.warn(err);
+            showToast('無法讀取備份 JSON 檔案');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function handleIncomingUrlParams() {
+        try {
+          const base = window.location.href.split('?')[0].split('#')[0];
+          document.getElementById('autoUrlPreview').value = `${base}?amount=68&note=譚仔&pay=信用卡&cat=飲食&auto=1`;
+          document.getElementById('gasCodePreview').value = GAS_SCRIPT_CODE;
+
+          const params = new URLSearchParams(window.location.search);
+
+          // 1. Collaborative Google Sheet invite link
+          const syncParam = params.get('sync');
+          const ledgerParam = params.get('ledger');
+          if (syncParam) {
+            state.syncUrl = syncParam;
+            state.autoSync = true;
+            if (ledgerParam) {
+              const l = ensureLedgerByName(ledgerParam);
+              state.activeLedgerId = l.id;
+            }
+            saveState();
+            window.history.replaceState({}, document.title, base);
+            syncWithGoogleSheet('pull');
+            showToast('已連接共同記帳帳本');
+            return;
+          }
+
+          // 2. Snapshot share link (#share=...)
+          const hash = window.location.hash || '';
+          if (hash.startsWith('#share=')) {
+            const encoded = decodeURIComponent(hash.slice(7));
+            const rawJson = decodeURIComponent(escape(atob(encoded)));
+            const shared = JSON.parse(rawJson);
+            if (shared && shared.ledgerName && Array.isArray(shared.expenses)) {
+              window.history.replaceState({}, document.title, base);
+              openConfirm(
+                `匯入分享帳本「${shared.ledgerName}」`,
+                `收到 ${shared.expenses.length} 筆支出記錄，確定匯入到你嘅 App？`,
+                () => {
+                  const target = ensureLedgerByName(shared.ledgerName);
+                  if (shared.budget) target.budget = shared.budget;
+                  if (Array.isArray(shared.categories)) {
+                    shared.categories.forEach(sc => {
+                      if (!state.categories.some(c => c.name === sc.name)) state.categories.push(sc);
+                    });
+                  }
+                  const existingIds = new Set(state.expenses.map(e => e.id));
+                  shared.expenses.forEach(item => {
+                    if (!existingIds.has(item.id)) {
+                      let cat = getCategoryByName(item.categoryName) || getCategory(item.category);
+                      state.expenses.push({
+                        id: item.id,
+                        ledgerId: target.id,
+                        amount: Number(item.amount) || 0,
+                        category: cat.id,
+                        payment: item.payment || '現金',
+                        date: item.date || getTodayStr(),
+                        note: item.note || '',
+                        updatedAt: item.updatedAt || new Date().toISOString()
+                      });
+                    }
+                  });
+                  state.activeLedgerId = target.id;
+                  saveState();
+                  renderAll();
+                  showToast('已成功匯入分享帳本');
+                },
+                false
+              );
+              return;
+            }
+          }
+
+          // 3. Payment-complete / Shortcut Auto-add (?amount=...&note=...&pay=...&auto=1)
+          const amtStr = params.get('amount');
+          if (amtStr) {
+            const amt = parseFloat(amtStr);
+            if (Number.isFinite(amt) && amt > 0) {
+              const note = params.get('note') || '';
+              const pay = params.get('pay') || '信用卡';
+              const catParam = params.get('cat') || '';
+              const catObj = getCategoryByName(catParam) || state.categories.find(c => c.id === catParam) || state.categories[0];
+              if (ledgerParam) {
+                state.activeLedgerId = ensureLedgerByName(ledgerParam).id;
+              }
+              const date = params.get('date') || getTodayStr();
+              if (params.get('auto') === '1') {
+                state.expenses.push({
+                  id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                  ledgerId: state.activeLedgerId,
+                  amount: amt,
+                  category: catObj.id,
+                  payment: pay,
+                  date,
+                  note,
+                  updatedAt: new Date().toISOString()
+                });
+                saveState();
+                window.history.replaceState({}, document.title, base);
+                renderAll();
+                showToast(`已自動記帳：${note || catObj.name} HK$${formatMoneyCompact(amt)}`);
+                if (state.autoSync && state.syncUrl) syncWithGoogleSheet('push');
+              } else {
+                window.history.replaceState({}, document.title, base);
+                openExpenseSheet(null, { amount: amt, note, payment: pay, category: catObj.id, date });
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('URL param handling error', err);
+        }
+      }
+
+      function bindChartInteractions() {
+        const dCanvas = document.getElementById('categoryChart');
+        const dTip = document.getElementById('doughnutTooltip');
+        function moveD(ev) {
+          if (!doughnutSlices.length) return;
+          const rect = dCanvas.getBoundingClientRect();
+          const pt = ev.touches ? ev.touches[0] : ev;
+          const x = pt.clientX - rect.left, y = pt.clientY - rect.top;
+          const dx = x - 105, dy = y - 105, dist = Math.hypot(dx, dy);
+          if (dist < 56 || dist > 96) { dTip.classList.remove('show'); return; }
+          let angle = Math.atan2(dy, dx);
+          if (angle < -Math.PI / 2) angle += Math.PI * 2;
+          const s = doughnutSlices.find(sl => angle >= sl.start && angle <= sl.end);
+          if (s) {
+            dTip.textContent = `${s.label}: HK$${formatMoneyCompact(s.sum)} (${s.pct}%)`;
+            dTip.style.left = `${x}px`; dTip.style.top = `${y}px`; dTip.classList.add('show');
+          }
+        }
+        dCanvas.addEventListener('mousemove', moveD);
+        dCanvas.addEventListener('touchstart', moveD, { passive: true });
+        dCanvas.addEventListener('mouseleave', () => dTip.classList.remove('show'));
+
+        const tCanvas = document.getElementById('trendChart');
+        const tTip = document.getElementById('trendTooltip');
+        function moveT(ev) {
+          if (!trendBars.length) return;
+          const rect = tCanvas.getBoundingClientRect();
+          const pt = ev.touches ? ev.touches[0] : ev;
+          const x = pt.clientX - rect.left, y = pt.clientY - rect.top;
+          const b = trendBars.find(bar => x >= bar.x - 4 && x <= bar.x + bar.w + 4);
+          if (b) {
+            tTip.textContent = `${b.label}: HK$${formatMoneyCompact(b.val)}`;
+            tTip.style.left = `${b.x + b.w / 2}px`; tTip.style.top = `${Math.max(24, y)}px`; tTip.classList.add('show');
+          }
+        }
+        tCanvas.addEventListener('mousemove', moveT);
+        tCanvas.addEventListener('touchstart', moveT, { passive: true });
+        tCanvas.addEventListener('mouseleave', () => tTip.classList.remove('show'));
+      }
+
+      function bindEvents() {
+        // Month Nav
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+          state.viewMonth -= 1;
+          if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; }
+          renderAll();
+        });
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+          state.viewMonth += 1;
+          if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; }
+          renderAll();
+        });
+
+        // Bottom Nav
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; renderAll(); document.querySelector('main').scrollTop = 0; });
+        });
+        document.getElementById('goToStatsBtn').addEventListener('click', () => { state.activeTab = 'stats'; renderAll(); });
+        document.getElementById('goToRecordsBtn').addEventListener('click', () => { state.activeTab = 'records'; renderAll(); });
+
+        // Header actions
+        document.getElementById('openShareBtn').addEventListener('click', () => openSheet('shareSheet'));
+        document.getElementById('openSyncQuickBtn').addEventListener('click', () => {
+          if (state.syncUrl) syncWithGoogleSheet('both');
+          else openSheet('syncSheet');
+        });
+
+        // Settings opener
+        function openSettingsMain() {
+          const l = getActiveLedger();
+          document.getElementById('budgetSettingLedgerTitle').textContent = `${l.name} · 每月預算 (HK$)`;
+          document.getElementById('budgetSettingInput').value = l.budget;
+          const badge = document.getElementById('totalDbStatsBadge');
+          if (badge) badge.textContent = `全部帳本共 ${state.expenses.length} 筆`;
+          document.getElementById('syncUrlInput').value = state.syncUrl;
+          document.getElementById('autoSyncToggle').checked = state.autoSync;
+          updateSyncIndicator();
+          openSheet('settingsSheet');
+        }
+        document.getElementById('navSettingsBtn').addEventListener('click', openSettingsMain);
+        document.getElementById('editBudgetQuickBtn').addEventListener('click', openSettingsMain);
+
+        // Search & CSV
+        document.getElementById('searchInput').addEventListener('input', e => { state.searchQuery = e.target.value; renderRecords(getMonthExpenses()); });
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+        document.getElementById('importCsvBtn').addEventListener('click', () => document.getElementById('csvFileInput').click());
+        document.getElementById('csvFileInput').addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) importCsvFile(e.target.files[0]);
+          e.target.value = '';
+        });
+        document.getElementById('exportJsonBtn').addEventListener('click', exportJsonBackup);
+        document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('jsonFileInput').click());
+        document.getElementById('jsonFileInput').addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) importJsonBackup(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        // Open / Close sheets
+        document.getElementById('openAddModalBtn').addEventListener('click', () => openExpenseSheet(null));
+        document.getElementById('closeExpenseSheetBtn').addEventListener('click', () => closeSheet('expenseSheet'));
+        document.getElementById('closeSettingsSheetBtn').addEventListener('click', () => closeSheet('settingsSheet'));
+        document.getElementById('openCategoryMgmtBtn').addEventListener('click', () => { closeSheet('settingsSheet'); renderCategoryMgmt(); openSheet('categorySheet'); });
+        document.getElementById('openCatMgmtFromFormBtn').addEventListener('click', () => { renderCategoryMgmt(); openSheet('categorySheet'); });
+        document.getElementById('closeCategorySheetBtn').addEventListener('click', () => closeSheet('categorySheet'));
+        document.getElementById('openShortcutMgmtBtn').addEventListener('click', () => { closeSheet('settingsSheet'); renderShortcutMgmt(); openSheet('shortcutSheet'); });
+        document.getElementById('manageShortcutsHomeBtn').addEventListener('click', () => { renderShortcutMgmt(); openSheet('shortcutSheet'); });
+        document.getElementById('closeShortcutSheetBtn').addEventListener('click', () => closeSheet('shortcutSheet'));
+        document.getElementById('openLedgerMgmtBtn').addEventListener('click', () => { closeSheet('settingsSheet'); renderLedgerMgmt(); openSheet('ledgerSheet'); });
+        document.getElementById('closeLedgerSheetBtn').addEventListener('click', () => closeSheet('ledgerSheet'));
+        document.getElementById('openSyncSheetBtn').addEventListener('click', () => {
+          closeSheet('settingsSheet');
+          document.getElementById('syncUrlInput').value = state.syncUrl;
+          document.getElementById('autoSyncToggle').checked = state.autoSync;
+          updateSyncIndicator();
+          openSheet('syncSheet');
+        });
+        document.getElementById('closeSyncSheetBtn').addEventListener('click', () => closeSheet('syncSheet'));
+        document.getElementById('openShareFromSettingsBtn').addEventListener('click', () => { closeSheet('settingsSheet'); openSheet('shareSheet'); });
+        document.getElementById('closeShareSheetBtn').addEventListener('click', () => closeSheet('shareSheet'));
+        document.getElementById('openAutoGuideBtn').addEventListener('click', () => { closeSheet('settingsSheet'); openSheet('autoGuideSheet'); });
+        document.getElementById('closeAutoGuideBtn').addEventListener('click', () => closeSheet('autoGuideSheet'));
+
+        // Backdrop close
+        document.querySelectorAll('.sheet-backdrop').forEach(bd => {
+          bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+        });
+
+        // Smart Paste Parser
+        document.getElementById('smartParseBtn').addEventListener('click', () => {
+          const parsed = parsePaymentText(document.getElementById('smartPasteInput').value);
+          if (!parsed || !parsed.amount) {
+            showToast('辨識唔到金額，請貼上包含 HK$ 或數字嘅訊息');
+            return;
+          }
+          document.getElementById('amountInput').value = parsed.amount;
+          document.getElementById('dateInput').value = parsed.date;
+          document.getElementById('noteInput').value = parsed.note;
+          state.selectedCategory = parsed.category;
+          state.selectedPayment = parsed.payment;
+          renderSheetPickers();
+          showToast(`已辨識：HK$${parsed.amount} · ${parsed.payment}`);
+        });
+
+        // Save Expense
+        document.getElementById('expenseForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const amt = parseFloat(document.getElementById('amountInput').value);
+          if (!Number.isFinite(amt) || amt <= 0) { showToast('請輸入有效金額'); return; }
+          const date = document.getElementById('dateInput').value || getTodayStr();
+          const note = document.getElementById('noteInput').value.trim();
+          const ledgerId = document.getElementById('ledgerSelect').value || state.activeLedgerId;
+          const editId = document.getElementById('editingId').value;
+          const ts = new Date().toISOString();
+
+          if (editId) {
+            const idx = state.expenses.findIndex(x => x.id === editId);
+            if (idx !== -1) {
+              state.expenses[idx] = { ...state.expenses[idx], ledgerId, amount: amt, category: state.selectedCategory, payment: state.selectedPayment, date, note, updatedAt: ts };
+            }
+            showToast('已更新支出記錄');
+          } else {
+            state.expenses.push({
+              id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              ledgerId, amount: amt, category: state.selectedCategory, payment: state.selectedPayment, date, note, updatedAt: ts
+            });
+            showToast('已新增支出記錄');
+          }
+
+          state.activeLedgerId = ledgerId;
+          const parts = date.split('-');
+          if (parts.length === 3) { state.viewYear = Number(parts[0]); state.viewMonth = Number(parts[1]) - 1; }
+          saveState();
+          closeSheet('expenseSheet');
+          renderAll();
+          if (state.autoSync && state.syncUrl) syncWithGoogleSheet('push');
+        });
+
+        // Delete Expense
+        document.getElementById('deleteExpenseBtn').addEventListener('click', () => {
+          const editId = document.getElementById('editingId').value;
+          if (!editId) return;
+          openConfirm('刪除記錄', '確定要刪除呢筆支出記錄嗎？', () => {
+            state.expenses = state.expenses.filter(x => x.id !== editId);
+            saveState();
+            closeSheet('expenseSheet');
+            renderAll();
+            showToast('已刪除記錄');
+            if (state.autoSync && state.syncUrl) syncWithGoogleSheet('push');
+          });
+        });
+
+        // Save Budget
+        document.getElementById('saveBudgetBtn').addEventListener('click', () => {
+          const val = parseFloat(document.getElementById('budgetSettingInput').value);
+          if (!Number.isFinite(val) || val < 100) { showToast('預算至少 HK$100'); return; }
+          getActiveLedger().budget = val;
+          saveState();
+          closeSheet('settingsSheet');
+          renderAll();
+          showToast('已更新目前帳本預算');
+        });
+
+        // Category Form
+        document.getElementById('categoryForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('catNameInput').value.trim();
+          if (!name) return;
+          const editId = document.getElementById('editCatId').value;
+          if (editId) {
+            const cat = state.categories.find(c => c.id === editId);
+            if (cat) { cat.name = name; cat.color = state.pickedCatColor; }
+            showToast('已更新分類');
+          } else {
+            const newCat = { id: 'cat_' + Date.now(), name, icon: 'tag', color: state.pickedCatColor };
+            state.categories.push(newCat);
+            state.selectedCategory = newCat.id;
+            showToast(`已新增分類「${name}」`);
+          }
+          document.getElementById('editCatId').value = '';
+          document.getElementById('catNameInput').value = '';
+          document.getElementById('saveCatBtn').textContent = '新增分類';
+          document.getElementById('cancelCatEditBtn').classList.add('hidden');
+          saveState();
+          renderCategoryMgmt();
+          renderSheetPickers();
+          renderAll();
+        });
+        document.getElementById('cancelCatEditBtn').addEventListener('click', () => {
+          document.getElementById('editCatId').value = '';
+          document.getElementById('catNameInput').value = '';
+          document.getElementById('saveCatBtn').textContent = '新增分類';
+          document.getElementById('cancelCatEditBtn').classList.add('hidden');
+        });
+
+        // Shortcut Form
+        document.getElementById('shortcutForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('scNameInput').value.trim();
+          const amount = parseFloat(document.getElementById('scAmountInput').value);
+          if (!name || !Number.isFinite(amount) || amount <= 0) return;
+          state.shortcuts.push({
+            id: 'sc_' + Date.now(),
+            name,
+            amount,
+            category: document.getElementById('scCategorySelect').value,
+            payment: document.getElementById('scPaymentSelect').value,
+            note: document.getElementById('scNoteInput').value.trim() || name
+          });
+          document.getElementById('scNameInput').value = '';
+          document.getElementById('scAmountInput').value = '';
+          document.getElementById('scNoteInput').value = '';
+          saveState();
+          renderShortcutMgmt();
+          renderAll();
+          showToast(`已新增快捷鍵「${name}」`);
+        });
+
+        // Ledger Form
+        document.getElementById('ledgerForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('newLedgerNameInput').value.trim();
+          const budget = parseFloat(document.getElementById('newLedgerBudgetInput').value) || 8000;
+          if (!name) return;
+          const newL = { id: 'ld_' + Date.now(), name, budget };
+          state.ledgers.push(newL);
+          state.activeLedgerId = newL.id;
+          document.getElementById('newLedgerNameInput').value = '';
+          saveState();
+          renderLedgerMgmt();
+          renderAll();
+          showToast(`已新增並切換至「${name}」`);
+        });
+
+        // Sync Controls
+        document.getElementById('saveSyncUrlBtn').addEventListener('click', () => {
+          state.syncUrl = document.getElementById('syncUrlInput').value.trim();
+          state.autoSync = document.getElementById('autoSyncToggle').checked;
+          saveState();
+          updateSyncIndicator();
+          showToast('已儲存同步設定');
+        });
+        document.getElementById('syncNowBtn').addEventListener('click', () => {
+          state.syncUrl = document.getElementById('syncUrlInput').value.trim();
+          state.autoSync = document.getElementById('autoSyncToggle').checked;
+          saveState();
+          syncWithGoogleSheet('both');
+        });
+        document.getElementById('copyGasCodeBtn').addEventListener('click', () => copyText(GAS_SCRIPT_CODE, '已複製 Apps Script 程式碼'));
+        document.getElementById('copyAutoUrlBtn').addEventListener('click', () => copyText(document.getElementById('autoUrlPreview').value, '已複製自動記帳網址範本'));
+
+        // Share Links
+        document.getElementById('copyCollabLinkBtn').addEventListener('click', () => {
+          if (!state.syncUrl) { showToast('請先喺「Google 試算表同步」設定網址'); return; }
+          const base = window.location.href.split('?')[0].split('#')[0];
+          const url = `${base}?sync=${encodeURIComponent(state.syncUrl)}&ledger=${encodeURIComponent(getActiveLedger().name)}`;
+          copyText(url, '已複製共同記帳連結，可以傳俾對方');
+        });
+        document.getElementById('copySnapshotLinkBtn').addEventListener('click', () => {
+          const ledger = getActiveLedger();
+          const items = state.expenses.filter(e => e.ledgerId === ledger.id).map(e => ({
+            ...e, categoryName: getCategory(e.category).name
+          }));
+          const payload = { ledgerName: ledger.name, budget: ledger.budget, categories: state.categories, expenses: items };
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+          const base = window.location.href.split('?')[0].split('#')[0];
+          copyText(`${base}#share=${encodeURIComponent(encoded)}`, '已複製離線快照分享連結');
+        });
+
+        // Clear current ledger
+        document.getElementById('clearLedgerBtn').addEventListener('click', () => {
+          const l = getActiveLedger();
+          openConfirm(`清空「${l.name}」`, `確定要刪除「${l.name}」入面所有支出記錄？`, () => {
+            state.expenses = state.expenses.filter(e => e.ledgerId !== l.id);
+            saveState();
+            closeSheet('settingsSheet');
+            renderAll();
+            showToast('已清空目前帳本');
+            if (state.autoSync && state.syncUrl) syncWithGoogleSheet('push');
+          });
+        });
+
+        // Confirm modal
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          if (typeof confirmCallback === 'function') confirmCallback();
+          closeConfirm();
+        });
+
+        // Delegated clicks
+        document.addEventListener('click', e => {
+          const switchL = e.target.closest('[data-switch-ledger]');
+          if (switchL) { state.activeLedgerId = switchL.dataset.switchLedger; saveState(); renderAll(); return; }
+
+          if (e.target.closest('#quickAddLedgerPill')) { renderLedgerMgmt(); openSheet('ledgerSheet'); return; }
+          if (e.target.closest('#inlineAddShortcutBtn')) { renderShortcutMgmt(); openSheet('shortcutSheet'); return; }
+          if (e.target.closest('#gridAddCatBtn')) { renderCategoryMgmt(); openSheet('categorySheet'); return; }
+
+          const runSc = e.target.closest('[data-run-sc]');
+          if (runSc) {
+            const sc = state.shortcuts.find(x => x.id === runSc.dataset.runSc);
+            if (sc) {
+              state.expenses.push({
+                id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                ledgerId: state.activeLedgerId,
+                amount: sc.amount,
+                category: sc.category,
+                payment: sc.payment,
+                date: getTodayStr(),
+                note: sc.note || sc.name,
+                updatedAt: new Date().toISOString()
+              });
+              saveState();
+              renderAll();
+              showToast(`已一鍵記帳：${sc.name} HK$${formatMoneyCompact(sc.amount)}`);
+              if (state.autoSync && state.syncUrl) syncWithGoogleSheet('push');
+            }
+            return;
+          }
+
+          const txBtn = e.target.closest('.tx-row');
+          if (txBtn) {
+            const item = state.expenses.find(x => x.id === txBtn.dataset.editId);
+            if (item) openExpenseSheet(item);
+            return;
+          }
+
+          const fBtn = e.target.closest('.filter-chip');
+          if (fBtn) { state.filterCategory = fBtn.dataset.filterCat; renderRecords(getMonthExpenses()); return; }
+
+          const pCat = e.target.closest('[data-pick-cat]');
+          if (pCat) { state.selectedCategory = pCat.dataset.pickCat; renderSheetPickers(); return; }
+
+          const pPay = e.target.closest('[data-pick-pay]');
+          if (pPay) { state.selectedPayment = pPay.dataset.pickPay; renderSheetPickers(); return; }
+
+          const pCol = e.target.closest('[data-pick-color]');
+          if (pCol) { state.pickedCatColor = pCol.dataset.pickColor; renderCategoryMgmt(); return; }
+
+          const eCat = e.target.closest('[data-edit-cat]');
+          if (eCat) {
+            const cat = state.categories.find(c => c.id === eCat.dataset.editCat);
+            if (cat) {
+              document.getElementById('editCatId').value = cat.id;
+              document.getElementById('catNameInput').value = cat.name;
+              state.pickedCatColor = cat.color;
+              document.getElementById('saveCatBtn').textContent = '更新分類';
+              document.getElementById('cancelCatEditBtn').classList.remove('hidden');
+              renderCategoryMgmt();
+            }
+            return;
+          }
+
+          const dCat = e.target.closest('[data-del-cat]');
+          if (dCat) {
+            if (state.categories.length <= 1) { showToast('至少要保留一個分類'); return; }
+            const catId = dCat.dataset.delCat;
+            state.categories = state.categories.filter(c => c.id !== catId);
+            saveState();
+            renderCategoryMgmt();
+            renderSheetPickers();
+            renderAll();
+            showToast('已刪除分類');
+            return;
+          }
+
+          const dSc = e.target.closest('[data-del-sc]');
+          if (dSc) {
+            state.shortcuts = state.shortcuts.filter(s => s.id !== dSc.dataset.delSc);
+            saveState();
+            renderShortcutMgmt();
+            renderAll();
+            showToast('已刪除快捷鍵');
+            return;
+          }
+
+          const dL = e.target.closest('[data-del-ledger]');
+          if (dL) {
+            const id = dL.dataset.delLedger;
+            const target = state.ledgers.find(l => l.id === id);
+            if (!target || state.ledgers.length <= 1) return;
+            openConfirm(`刪除帳本「${target.name}」`, '會同時刪除呢個帳本內嘅支出記錄，確定繼續？', () => {
+              state.ledgers = state.ledgers.filter(l => l.id !== id);
+              state.expenses = state.expenses.filter(x => x.ledgerId !== id);
+              if (state.activeLedgerId === id) state.activeLedgerId = state.ledgers[0].id;
+              saveState();
+              renderLedgerMgmt();
+              renderAll();
+              showToast('已刪除帳本');
+            });
+          }
+        });
+
+        document.getElementById('cloudStatusBanner').addEventListener('click', () => {
+          if (state.syncUrl) syncWithGoogleSheet('pull');
+          else openSheet('syncSheet');
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.autoSync && state.syncUrl) {
+            syncWithGoogleSheet('pull');
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.activeTab === 'stats') drawTrendChart(getMonthExpenses());
+        });
+      }
+
+      hydrateStaticIcons();
+      loadState();
+      bindChartInteractions();
+      bindEvents();
+      handleIncomingUrlParams();
+      renderAll();
+      if (state.autoSync && state.syncUrl) {
+        syncWithGoogleSheet('pull');
+      }
+    })();
+  </script>
+</body>
+</html>
