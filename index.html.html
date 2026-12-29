@@ -177,7 +177,10 @@
   .tx-sub { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
   .tx-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
   .tx-amt { font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; flex-shrink: 0; }
-  .tx-del { background: transparent; border: none; color: var(--text-dim); padding: 4px; border-radius: 6px; }
+  .tx-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.tx-edit { background: transparent; border: none; color: var(--text-dim); padding: 4px; border-radius: 6px; cursor: pointer; }
+.tx-edit:hover { color: var(--accent); background: var(--accent-soft); }
+.tx-del { background: transparent; border: none; color: var(--text-dim); padding: 4px; border-radius: 6px; cursor: pointer; }
   .tx-del:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
 
   /* Progress Bars */
@@ -297,7 +300,38 @@
   .inline-row { display: flex; gap: 7px; align-items: center; }
   .sync-pill { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); white-space: nowrap; }
   .sync-pill.ok { color: var(--income); border-color: rgba(52,211,153,0.35); background: var(--income-soft); }
+.sync-pill.err { color: var(--danger); border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.12); }
+.sync-pill.warn { color: var(--warn); border-color: rgba(251,191,36,0.4); background: var(--warn-soft); }
   .step-badge { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 800; margin-right: 4px; }
+
+/* ==================== v5.0 POWER EDITION ==================== */
+.nw-strip { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px 6px; scrollbar-width: none; margin-bottom: 10px; }
+.nw-strip::-webkit-scrollbar { display: none; }
+.nw-tile { flex: 0 0 auto; min-width: 108px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; cursor: pointer; text-align: left; color: var(--text); transition: border-color .15s, transform .12s; }
+.nw-tile:hover { border-color: var(--accent); }
+.nw-tile.active { border-color: var(--accent); background: linear-gradient(180deg, rgba(56,189,248,0.12), var(--surface)); }
+.nw-tile .nw-lbl { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.nw-tile .nw-val { font-size: 13px; font-weight: 800; margin-top: 3px; white-space: nowrap; }
+.nw-tile .nw-dot { width: 6px; height: 6px; border-radius: 99px; flex-shrink: 0; }
+.rec-banner { background: linear-gradient(135deg, rgba(167,139,250,0.14), rgba(56,189,248,0.10)); border: 1px solid rgba(167,139,250,0.35); border-radius: 14px; padding: 11px 13px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rec-banner b { font-size: 13px; color: var(--text); }
+.rec-banner .sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.tx-dup { background: transparent; border: none; color: var(--text-dim); padding: 4px; border-radius: 6px; cursor: pointer; }
+.tx-dup:hover { color: var(--income); background: var(--income-soft); }
+.ledger-day-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; color: var(--text-muted); padding: 10px 4px 4px; border-bottom: 1px solid var(--border); margin-top: 6px; }
+.ledger-day-head:first-child { margin-top: 0; padding-top: 2px; }
+.calc-hint { font-size: 11.5px; color: var(--accent); margin-top: 4px; min-height: 16px; font-weight: 600; }
+.mom-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; margin-left: 6px; }
+.mom-pill.up { background: rgba(248,113,113,0.14); color: var(--expense); }
+.mom-pill.down { background: var(--income-soft); color: var(--income); }
+.mom-pill.flat { background: var(--surface-2); color: var(--text-muted); }
+.health-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+.health-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+.health-box .hl { font-size: 11px; color: var(--text-muted); }
+.health-box .hv { font-size: 14px; font-weight: 800; margin-top: 2px; }
+.undo-btn { background: var(--accent); color: #0b1120; border: none; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 800; margin-left: 10px; cursor: pointer; }
+.top-item-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.top-item-row:last-child { border-bottom: none; }
 </style>
 </head>
 <body>
@@ -336,12 +370,14 @@
   <main class="main">
     <!-- ==================== VIEW: OVERVIEW ==================== -->
     <section class="view active" id="view-overview">
+      <div class="nw-strip" id="nwStrip"></div>
+      <div id="recurringDueBanner"></div>
       <div id="overviewHero"></div>
 
       <!-- Quick Variable-Amount Shortcuts -->
       <div class="card" id="shortcutCard">
         <div class="card-head">
-          <span class="card-title">常用快捷鍵（支援浮動金額）</span>
+          <span class="card-title" id="shortcutCardTitle">常用快捷鍵（支援浮動金額）</span>
           <button class="btn btn-sm" id="btnOpenScMgr">管理</button>
         </div>
         <div class="sc-grid" id="shortcutStrip"></div>
@@ -381,6 +417,7 @@
           <button class="chip" data-ltype="expense">支出</button>
           <button class="chip" data-ltype="income">收入</button>
           <button class="chip" data-ltype="invest_save">投資/儲蓄</button>
+          <button class="chip" data-ltype="hin_only">只看 Hin待支</button>
         </div>
         <div class="chips" style="margin-top:7px" id="ledgerSubChips"></div>
       </div>
@@ -408,6 +445,7 @@
           </div>
         </div>
         <div class="kpi-row" id="anaCashflowRow"></div>
+        <div id="anaInsightRow" style="margin-top:8px"></div>
       </div>
 
       <div class="seg" id="anaTypeSeg">
@@ -440,6 +478,12 @@
           <span class="card-title">分類明細排行</span>
         </div>
         <div id="anaBreakdown"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" id="anaTopItemsTitle">最高金額項目（Top 5）</span>
+        </div>
+        <div id="anaTopItems"></div>
       </div>
     </section>
 
@@ -484,6 +528,16 @@
         <div id="methodMgrList"></div>
       </div>
 
+      <!-- Recurring Monthly Templates (v5.0) -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">每月固定收支範本（一鍵入帳）</span>
+          <button class="btn btn-sm btn-primary" id="btnAddRecurring">+ 新增固定項目</button>
+        </div>
+        <p class="hero-sub" style="margin:0 0 8px">例如：供樓、租金、拍拖月供、家用。每月到總覽按一次即可自動入帳，唔洗逐筆再打。</p>
+        <div id="recurringList"></div>
+      </div>
+
       <!-- Smart SMS Parser -->
       <div class="card">
         <div class="card-head">
@@ -507,9 +561,11 @@
         </div>
         <div class="inline-row" style="flex-wrap:wrap">
           <button class="btn btn-primary btn-sm" id="btnSaveSyncUrl">儲存網址</button>
+          <button class="btn btn-sm" id="btnSmartSync">智慧雙向合併同步</button>
           <button class="btn btn-sm" id="btnPushSync">上傳覆蓋試算表</button>
-          <button class="btn btn-sm" id="btnPullSync">從試算表拉取</button>
+          <button class="btn btn-sm" id="btnPullSync">只從試算表拉取</button>
         </div>
+        <p class="hero-sub" style="margin:8px 0 0">「智慧雙向合併同步」會自動保留 App 與試算表兩邊所有最新記錄，<b>不會覆蓋</b>你在 App 新增的資料；如有離線修改，恢復網絡後會自動補傳。</p>
       </div>
 
       <!-- Backup & Restore -->
@@ -522,7 +578,9 @@
           <label class="btn btn-sm" style="margin:0;cursor:pointer">還原 JSON<input type="file" id="importJsonInput" accept=".json" hidden></label>
           <button class="btn btn-sm btn-danger" id="btnResetDemo">重設回預設試算表數據</button>
         </div>
-        <p class="hero-sub" style="margin:9px 0 0">你原有的個人記錄、試算表連結與自訂分類會自動保存於本地瀏覽器。</p>
+        <div class="health-grid" id="backupHealthGrid" style="margin-top:10px"></div>
+        <div id="snapshotList" style="margin-top:8px"></div>
+        <p class="hero-sub" style="margin:9px 0 0">系統會每日自動保留最近 5 份本地歷史快照；你原有的個人記錄、試算表連結與自訂分類均受雙層保護。</p>
       </div>
     </section>
   </main>
@@ -557,7 +615,7 @@
 <div class="backdrop" id="entryModal">
   <div class="sheet">
     <div class="sheet-head">
-      <span class="sheet-title">新增記錄</span>
+      <span class="sheet-title" id="entryModalTitle">新增記錄</span>
       <button class="icon-btn" data-close="entryModal" aria-label="關閉">&times;</button>
     </div>
 
@@ -621,8 +679,9 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>金額 (HK$)</label>
-        <input type="number" step="0.01" inputmode="decimal" class="input amt-input" id="entryAmount" placeholder="0.00">
+        <label>金額 (HK$) <span style="font-size:10px;color:var(--text-dim);font-weight:500">支援 180/2 或 45+12</span></label>
+        <input type="text" inputmode="decimal" class="input amt-input" id="entryAmount" placeholder="0.00">
+        <div class="calc-hint" id="entryCalcHint"></div>
       </div>
       <div class="field">
         <label>日期</label>
@@ -655,7 +714,6 @@
           <option value="dating_travel">拍拖・國際探險戶口</option>
           <option value="dating_home">拍拖・家庭戶口</option>
           <option value="dating_bank">拍拖・銀行戶口</option>
-          <option value="property_general">物業・一般戶口</option>
           <option value="property_general">物業・一般戶口</option>
         <option value="property_bank">物業・銀行戶口</option>
         </select>
@@ -719,9 +777,9 @@
     </div>
     <div id="scMgrList" style="margin-bottom:14px"></div>
     <div style="border-top:1px solid var(--border);padding-top:12px">
-      <div class="card-title" style="margin-bottom:8px">新增快捷鍵</div>
+      <div class="card-title" style="margin-bottom:8px" id="scFormTitle">新增快捷鍵</div>
       <div class="grid-2">
-        <div class="field"><label>帳目</label><select class="select" id="scAccount"><option value="personal">個人</option><option value="dating_daily">拍拖・日常探險</option><option value="dating_travel">拍拖・國際探險戶口</option><option value="dating_home">拍拖・家庭戶口</option><option value="dating_bank">拍拖・銀行戶口</option><option value="property_bank">物業・銀行戶口</option></select></div>
+        <div class="field"><label>帳目</label><select class="select" id="scAccount"><option value="personal">個人</option><option value="dating_daily">拍拖・日常探險</option><option value="dating_travel">拍拖・國際探險戶口</option><option value="dating_home">拍拖・家庭戶口</option><option value="dating_bank">拍拖・銀行戶口</option><option value="property_general">物業・一般戶口</option><option value="property_bank">物業・銀行戶口</option></select></div>
         <div class="field"><label>種類</label><select class="select" id="scType"><option value="expense">支出</option><option value="income">收入</option><option value="invest_save">投資/儲蓄</option></select></div>
       </div>
       <div class="grid-2">
@@ -738,8 +796,32 @@
           <span>金額浮動（按快捷鍵後自動填好資料，只輸入銀碼）</span>
         </label>
       </div>
-      <button class="btn btn-primary" style="width:100%" id="btnSaveSc">加入快捷鍵</button>
+      <div class="inline-row" style="gap:8px"><button class="btn btn-primary" style="flex:1" id="btnSaveSc">加入快捷鍵</button><button class="btn" id="btnCancelScEdit" style="display:none">取消編輯</button></div>
     </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: RECURRING TEMPLATE (v5.0) ==================== -->
+<div class="backdrop" id="recurringModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="recModalTitle">新增每月固定收支</span>
+      <button class="icon-btn" data-close="recurringModal">&times;</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>帳目</label><select class="select" id="recAccount"><option value="personal">個人</option><option value="dating_daily">拍拖・日常探險</option><option value="dating_travel">拍拖・國際探險戶口</option><option value="dating_home">拍拖・家庭戶口</option><option value="dating_bank">拍拖・銀行戶口</option><option value="property_general">物業・一般戶口</option><option value="property_bank">物業・銀行戶口</option></select></div>
+      <div class="field"><label>種類</label><select class="select" id="recType"><option value="expense">支出</option><option value="income">收入</option><option value="invest_save">投資/儲蓄</option></select></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>名稱 / 備註</label><input type="text" class="input" id="recName" placeholder="例如：供樓、租金、家用"></div>
+      <div class="field"><label>金額 (HK$)</label><input type="number" step="0.01" class="input" id="recAmount" placeholder="0.00"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>分類</label><select class="select" id="recCat"></select></div>
+      <div class="field"><label>方式</label><select class="select" id="recMethod"></select></div>
+    </div>
+    <div class="field"><label>每月預設入帳日 (1-28)</label><input type="number" min="1" max="28" class="input" id="recDay" value="1"></div>
+    <button class="btn btn-primary" style="width:100%" id="btnSaveRecurring">儲存固定項目</button>
   </div>
 </div>
 
@@ -827,6 +909,7 @@ const PROP_SEED = {"propertyBank":[{"id":"pb_open_20210719","date":"2021-07-19",
 
 const STORAGE_KEY = 'hk_daily_expense_tracker_v1';
 const BACKUP_KEY = 'hk_daily_expense_tracker_backup_v1';
+const SNAPSHOT_KEY = 'hk_daily_expense_tracker_snapshots_v1';
 
 const TYPE_META = {
   expense: { label: '支出', color: '#fb7185', soft: 'rgba(251,113,133,0.15)', sign: '-' },
@@ -992,6 +1075,13 @@ let state = {
   version: 4,
   v4SeedImported: false,
   syncUrl: '',
+  lastSyncTime: '',
+  lastSyncStatus: '',
+  lastSyncMsg: '',
+  dirty: false,
+  deletedIds: [],
+  recurringRules: [],
+  lastJsonExportDate: '',
   transactions: [],
   categoryTree: JSON.parse(JSON.stringify(DEFAULT_CATEGORY_TREE)),
   methods: JSON.parse(JSON.stringify(DEFAULT_METHODS)),
@@ -1016,7 +1106,9 @@ let ui = {
   catMgrType: 'expense',
   methodMgrType: 'expense',
   propClaimPerson: 'all',
-  editingCatId: null
+  editingCatId: null,
+  editingTxId: null,
+  editingScId: null
 };
 
 function buildSeedData() {
@@ -1095,11 +1187,27 @@ function buildSeedData() {
   return { txs, trips, propClaims };
 }
 
+function saveDailySnapshot(serialized) {
+  try {
+    const today = getTodayStr();
+    const raw = localStorage.getItem(SNAPSHOT_KEY);
+    let snaps = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(snaps)) snaps = [];
+    const idx = snaps.findIndex(x => x.date === today);
+    const entry = { date: today, count: state.transactions.length, savedAt: new Date().toISOString(), data: serialized };
+    if (idx >= 0) snaps[idx] = entry;
+    else snaps.unshift(entry);
+    snaps = snaps.slice(0, 5);
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snaps));
+  } catch (e) {}
+}
+
 function saveState() {
   try {
     const s = JSON.stringify(state);
     localStorage.setItem(STORAGE_KEY, s);
     localStorage.setItem(BACKUP_KEY, s);
+    saveDailySnapshot(s);
   } catch (e) {}
 }
 
@@ -1112,6 +1220,13 @@ function loadState() {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         state.syncUrl = parsed.syncUrl || '';
+        state.lastSyncTime = parsed.lastSyncTime || '';
+        state.lastSyncStatus = parsed.lastSyncStatus || '';
+        state.lastSyncMsg = parsed.lastSyncMsg || '';
+        state.dirty = !!parsed.dirty;
+        state.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
+        state.recurringRules = Array.isArray(parsed.recurringRules) ? parsed.recurringRules : [];
+        state.lastJsonExportDate = parsed.lastJsonExportDate || '';
         state.shortcuts = Array.isArray(parsed.shortcuts) ? parsed.shortcuts : [];
         if (parsed.methods && parsed.methods.expense && parsed.methods.income && parsed.methods.invest_save) {
           state.methods = parsed.methods;
@@ -1196,12 +1311,18 @@ function handleUrlParams() {
 }
 
 // ==================== HELPERS ====================
-function toast(msg) {
+function toast(msg, undoLabel = '', onUndo = null) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
+  if (undoLabel && typeof onUndo === 'function') {
+    el.innerHTML = `<span>${esc(msg)}</span><button class="undo-btn" id="toastUndoBtn">${esc(undoLabel)}</button>`;
+    const ub = document.getElementById('toastUndoBtn');
+    if (ub) ub.addEventListener('click', () => { el.classList.remove('show'); clearTimeout(window.__toastTimer); onUndo(); });
+  } else {
+    el.textContent = msg;
+  }
   el.classList.add('show');
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), undoLabel ? 5200 : 2400);
 }
 
 function getCatList(sub, type) {
@@ -1279,8 +1400,27 @@ function renderTopBar() {
 
 function renderSyncBadge() {
   const badge = document.getElementById('syncBadge');
-  badge.textContent = state.syncUrl ? '已連試算表' : '本地儲存';
-  badge.className = state.syncUrl ? 'sync-pill ok' : 'sync-pill';
+  if (!state.syncUrl) {
+    badge.textContent = '本地儲存';
+    badge.className = 'sync-pill';
+  } else if (state.lastSyncStatus === 'error') {
+    badge.textContent = '同步失敗';
+    badge.className = 'sync-pill err';
+    badge.title = state.lastSyncMsg || '請檢查 Apps Script 網址與權限';
+  } else if (state.lastSyncStatus === 'syncing') {
+    badge.textContent = '同步中...';
+    badge.className = 'sync-pill warn';
+  } else if (state.dirty) {
+    badge.textContent = '待同步 (有新資料)';
+    badge.className = 'sync-pill warn';
+    badge.title = '本地有尚未上傳至試算表的變更，按右側同步掣即可安全合併上傳';
+  } else if (state.lastSyncTime) {
+    badge.textContent = '已同步 ' + state.lastSyncTime;
+    badge.className = 'sync-pill ok';
+  } else {
+    badge.textContent = '已連試算表';
+    badge.className = 'sync-pill ok';
+  }
 }
 
 function txRowHtml(tx, showDelete = true) {
@@ -1301,23 +1441,76 @@ function txRowHtml(tx, showDelete = true) {
         </div>
       </div>
       <div class="tx-amt" style="color:${tm.color}">${tm.sign}${fmtHK(tx.amount)}</div>
-      ${showDelete ? `<button class="tx-del" data-del-tx="${esc(tx.id)}" title="刪除" aria-label="刪除">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-      </button>` : ''}
+      ${showDelete ? `<span class="tx-actions">
+        <button class="tx-dup" data-dup-tx="${esc(tx.id)}" title="複製再記" aria-label="複製再記">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button class="tx-edit" data-edit-tx="${esc(tx.id)}" title="編輯" aria-label="編輯">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="tx-del" data-del-tx="${esc(tx.id)}" title="刪除" aria-label="刪除">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </span>` : ''}
     </div>`;
 }
 
 function bindTxDelete(container) {
+  container.querySelectorAll('[data-dup-tx]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tx = state.transactions.find(t => t.id === btn.dataset.dupTx);
+      if (!tx) return;
+      const acct = (tx.sub === 'property_bank' && tx.interestPart === 'A' && ui.sub === 'property_general') ? 'property_general' : tx.sub;
+      openEntryModal({ account: acct, type: tx.type, category: tx.category, method: tx.method, amount: tx.amount, note: tx.note, date: getTodayStr(), hinPaid: !!tx.hinPaid, interestPart: tx.interestPart });
+      toast('已複製項目，確認後按儲存即可');
+    });
+  });
+  container.querySelectorAll('[data-edit-tx]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.editTx;
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      openEditTxModal(tx);
+    });
+  });
   container.querySelectorAll('[data-del-tx]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const id = btn.dataset.delTx;
       const target = state.transactions.find(t => t.id === id);
       if (!target) return;
-      state.transactions = state.transactions.filter(t => t.id !== id && t.id !== target.linkedPropId && t.id !== target.linkedDatingId);
+      const snapTxs = JSON.parse(JSON.stringify(state.transactions));
+      const snapClaims = JSON.parse(JSON.stringify(state.propertyClaims));
+      const snapTrips = JSON.parse(JSON.stringify(state.trips));
+      const snapDel = JSON.parse(JSON.stringify(state.deletedIds || []));
+      const removeIds = [id, target.linkedPropId, target.linkedDatingId].filter(Boolean);
+      state.deletedIds = Array.from(new Set([...(state.deletedIds || []), ...removeIds]));
+      state.transactions = state.transactions.filter(t => !removeIds.includes(t.id));
+      state.dirty = true;
+      state.propertyClaims = state.propertyClaims.filter(c => c.id !== 'pc_hin_' + id);
+      state.trips.forEach(tr => {
+        const idx = (tr.items || []).findIndex(it => it.id === 'ti_' + id);
+        if (idx >= 0) {
+          const removed = tr.items.splice(idx, 1)[0];
+          tr.total = Math.max(0, parseAmt(tr.total) - parseAmt(removed.amount));
+          tr.claimTotal = Math.max(0, parseAmt(tr.claimTotal) - parseAmt(removed.amount));
+          tr.remaining = Math.max(0, parseAmt(tr.remaining) - parseAmt(removed.amount));
+        }
+      });
       saveState();
-      toast('已刪除記錄');
       renderAll();
+      toast('已刪除記錄', '復原', () => {
+        state.transactions = snapTxs;
+        state.propertyClaims = snapClaims;
+        state.trips = snapTrips;
+        state.deletedIds = snapDel;
+        state.dirty = true;
+        saveState(); renderAll(); toast('已復原記錄');
+        if (state.syncUrl) pushToSheet(true);
+      });
+      if (state.syncUrl) pushToSheet(true);
     });
   });
 }
@@ -1333,6 +1526,8 @@ function renderOverview() {
   const thisMonth = getMonthStr(getTodayStr());
 
   special.innerHTML = '';
+  renderNwStrip();
+  renderRecurringDueBanner();
   renderShortcutStrip();
 
   if (ui.sub === 'dating_travel') {
@@ -1719,8 +1914,11 @@ function renderPropertyCombinedView(hero, special) {
   if (clr) clr.addEventListener('click', () => { ui.propClaimPerson = 'all'; ui.propFilter = 'all'; renderOverview(); });
   bindTxDelete(special);
   special.querySelectorAll('[data-del-pc]').forEach(b => b.addEventListener('click', () => {
+    state.deletedIds = Array.from(new Set([...(state.deletedIds || []), b.dataset.delPc]));
     state.propertyClaims = state.propertyClaims.filter(x => x.id !== b.dataset.delPc);
-    saveState(); toast('已刪除待支項目'); renderOverview();
+    state.dirty = true;
+    saveState(); toast('已刪除待支項目'); renderOverview(); renderSyncBadge();
+    if (state.syncUrl) pushToSheet(true);
   }));
 }
 
@@ -1729,16 +1927,107 @@ function renderPropertyClaimsOnlyView(hero, special) {
   renderPropertyCombinedView(hero, special);
 }
 
-// ==================== SHORTCUTS ====================
+// ==================== v5.0 ALL-ACCOUNTS STRIP & RECURRING ====================
+function renderNwStrip() {
+  const el = document.getElementById('nwStrip');
+  if (!el) return;
+  const thisMonth = getMonthStr(getTodayStr());
+  const calc = (acct, sub, part) => {
+    const list = state.transactions.filter(t => t.account === acct && (!sub || t.sub === sub) && (!part || (part === 'A' ? t.interestPart !== 'B' : t.interestPart === 'B')));
+    return list.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
+  };
+  const pMonthExp = state.transactions.filter(t => t.account === 'personal' && t.type === 'expense' && getMonthStr(t.date) === thisMonth).reduce((s, t) => s + t.amount, 0);
+  const tiles = [
+    { acct: 'personal', sub: 'personal', lbl: '個人本月支出', val: pMonthExp, color: '#f87171', isExp: true },
+    { acct: 'dating', sub: 'dating_daily', lbl: '日常探險', val: calc('dating', 'dating_daily'), color: '#38bdf8' },
+    { acct: 'dating', sub: 'dating_travel', lbl: '國際探險', val: calc('dating', 'dating_travel'), color: '#fbbf24' },
+    { acct: 'dating', sub: 'dating_home', lbl: '家庭戶口', val: calc('dating', 'dating_home'), color: '#34d399' },
+    { acct: 'dating', sub: 'dating_bank', lbl: '拍拖銀行', val: calc('dating', 'dating_bank'), color: '#a78bfa' },
+    { acct: 'property', sub: 'property_general', lbl: '物業一般', val: calc('property', 'property_bank', 'A'), color: '#38bdf8' },
+    { acct: 'property', sub: 'property_bank', lbl: '物業銀行(A+B)', val: calc('property', 'property_bank'), color: '#a78bfa' }
+  ];
+  el.innerHTML = tiles.map(ti => `
+    <button class="nw-tile ${ui.sub === ti.sub ? 'active' : ''}" data-nw-acct="${ti.acct}" data-nw-sub="${ti.sub}">
+      <div class="nw-lbl"><span class="nw-dot" style="background:${ti.color}"></span>${ti.lbl}</div>
+      <div class="nw-val" style="color:${ti.isExp ? 'var(--expense)' : (ti.val >= 0 ? 'var(--text)' : 'var(--expense)')}">${fmtHK(ti.val)}</div>
+    </button>`).join('');
+  el.querySelectorAll('[data-nw-sub]').forEach(b => b.addEventListener('click', () => {
+    ui.account = b.dataset.nwAcct;
+    ui.sub = b.dataset.nwSub;
+    ui.ledgerSub = 'all'; ui.travelFilter = 'all'; ui.propFilter = 'all';
+    renderAll();
+  }));
+}
+
+function renderRecurringDueBanner() {
+  const el = document.getElementById('recurringDueBanner');
+  if (!el) return;
+  const curMonth = getMonthStr(getTodayStr());
+  const due = (state.recurringRules || []).filter(r => r.lastPostedMonth !== curMonth);
+  if (!due.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `
+    <div class="rec-banner">
+      <div>
+        <b>本月有 ${due.length} 項固定收支未入帳</b>
+        <div class="sub">${due.slice(0, 3).map(r => esc(r.name)).join('、')}${due.length > 3 ? '…' : ''}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnPostAllRecurring">一鍵入帳</button>
+    </div>`;
+  document.getElementById('btnPostAllRecurring').addEventListener('click', () => {
+    const today = new Date();
+    const ym = getMonthStr(getTodayStr());
+    let added = 0;
+    due.forEach(r => {
+      const sub = r.account || 'personal';
+      const acct = sub.startsWith('dating') ? 'dating' : sub.startsWith('property') ? 'property' : 'personal';
+      const day = String(Math.min(28, Math.max(1, Number(r.day) || 1))).padStart(2, '0');
+      const id = 'tx_rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const tx = {
+        id, account: acct, sub: (sub === 'property_general' ? 'property_bank' : sub),
+        type: r.type || 'expense', category: r.category, method: r.method || '轉帳',
+        date: `${ym}-${day}`, amount: parseAmt(r.amount), note: r.name, updatedAt: new Date().toISOString()
+      };
+      if (sub === 'property_general' || sub === 'property_bank') tx.interestPart = 'A';
+      state.transactions.push(tx);
+      r.lastPostedMonth = curMonth;
+      added++;
+    });
+    state.dirty = true;
+    saveState(); renderAll();
+    toast(`已一鍵入帳 ${added} 項本月固定收支`);
+    if (state.syncUrl) pushToSheet(true);
+  });
+}
+
+// ==================== SHORTCUTS (PER INDEPENDENT ACCOUNT) ====================
+const SUB_LABELS = {
+  personal: '個人',
+  dating_daily: '拍拖・日常探險',
+  dating_travel: '拍拖・國際探險',
+  dating_home: '拍拖・家庭戶口',
+  dating_bank: '拍拖・銀行戶口',
+  property_general: '物業・一般戶口',
+  property_bank: '物業・銀行戶口',
+  property_claims: '物業・銀行戶口'
+};
+function getSubLabel(sub) { return SUB_LABELS[sub] || '個人'; }
+function getActiveShortcutSub() {
+  return ui.sub === 'property_claims' ? 'property_bank' : ui.sub;
+}
+
 function renderShortcutStrip() {
   const el = document.getElementById('shortcutStrip');
-  if (!state.shortcuts.length) {
-    el.innerHTML = `<div class="hero-sub" style="padding:4px 2px">未有自訂快捷鍵。按右上「管理」即可新增常用／金額浮動項目（例如常去餐廳）。</div>`;
+  const titleEl = document.getElementById('shortcutCardTitle');
+  const curSub = getActiveShortcutSub();
+  if (titleEl) titleEl.textContent = `常用快捷鍵 ・ ${getSubLabel(curSub)}`;
+  const scoped = state.shortcuts.filter(sc => (sc.account || 'personal') === curSub);
+  if (!scoped.length) {
+    el.innerHTML = `<div class="hero-sub" style="padding:4px 2px">「${esc(getSubLabel(curSub))}」暫未有專屬快捷鍵。按右上「管理」即可新增常用／浮動金額項目。</div>`;
     return;
   }
-  el.innerHTML = state.shortcuts.map(sc => {
+  el.innerHTML = scoped.map(sc => {
     const tm = TYPE_META[sc.type] || TYPE_META.expense;
-    const cat = getCatObj(sc.account || ui.sub, sc.type, sc.category);
+    const cat = getCatObj(sc.account || curSub, sc.type, sc.category);
     return `
       <button class="sc-btn" data-use-sc="${esc(sc.id)}">
         <div class="sc-name">${esc(sc.name)}</div>
@@ -1750,7 +2039,7 @@ function renderShortcutStrip() {
     btn.addEventListener('click', () => {
       const sc = state.shortcuts.find(x => x.id === btn.dataset.useSc);
       if (!sc) return;
-      openEntryModal({ account: sc.account || ui.sub, type: sc.type, category: sc.category, method: sc.method, note: sc.name, amount: sc.variable ? '' : sc.amount });
+      openEntryModal({ account: sc.account || curSub, type: sc.type, category: sc.category, method: sc.method, note: sc.name, amount: sc.variable ? '' : sc.amount });
     });
   });
 }
@@ -1776,7 +2065,8 @@ function renderLedger() {
   const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
   const filtered = baseTxs.filter(t => {
     if (ui.ledgerMonth !== 'all' && getMonthStr(t.date) !== ui.ledgerMonth) return false;
-    if (ui.ledgerType !== 'all' && t.type !== ui.ledgerType) return false;
+    if (ui.ledgerType === 'hin_only') { if (!t.hinPaid) return false; }
+    else if (ui.ledgerType !== 'all' && t.type !== ui.ledgerType) return false;
     if (ui.sub === 'property_bank' && ui.ledgerSub !== 'all' && (t.interestPart || 'A') !== ui.ledgerSub) return false;
     if (q) {
       const cat = getCatObj(t.sub, t.type, t.category);
@@ -1788,7 +2078,23 @@ function renderLedger() {
   const total = filtered.reduce((s, t) => s + t.amount, 0);
   document.getElementById('ledgerSummary').textContent = `共 ${filtered.length} 筆・合計 ${fmtHK(total)}`;
   const list = document.getElementById('ledgerList');
-  list.innerHTML = filtered.slice(0, 150).map(t => txRowHtml(t)).join('') + (filtered.length > 150 ? `<div class="hero-sub" style="text-align:center;padding:10px">顯示最新 150 筆（共 ${filtered.length} 筆），請用搜尋或月份篩選縮小範圍。</div>` : '') || `<div class="empty">找不到符合條件嘅記錄</div>`;
+  const slice = filtered.slice(0, 150);
+  if (!slice.length) {
+    list.innerHTML = `<div class="empty">找不到符合條件嘅記錄</div>`;
+  } else {
+    const groups = [];
+    slice.forEach(t => {
+      const d = t.date || '未指定日期';
+      let g = groups.length && groups[groups.length - 1].date === d ? groups[groups.length - 1] : null;
+      if (!g) { g = { date: d, items: [], net: 0 }; groups.push(g); }
+      g.items.push(t);
+      g.net += (t.type === 'income' ? t.amount : -t.amount);
+    });
+    list.innerHTML = groups.map(g => {
+      const netTxt = `${g.net >= 0 ? '+' : '-'}${fmtHK(Math.abs(g.net))}`;
+      return `<div class="ledger-day-head"><span>${esc(g.date)}（${g.items.length} 筆）</span><span style="color:${g.net >= 0 ? 'var(--income)' : 'var(--expense)'}">當日淨額 ${netTxt}</span></div>` + g.items.map(t => txRowHtml(t)).join('');
+    }).join('') + (filtered.length > 150 ? `<div class="hero-sub" style="text-align:center;padding:10px">顯示最新 150 筆（共 ${filtered.length} 筆），請用搜尋或月份篩選縮小範圍。</div>` : '');
+  }
   bindTxDelete(list);
 }
 
@@ -1810,6 +2116,26 @@ function renderAnalysis() {
     <div class="kpi-box"><div class="lbl">收入</div><div class="val c-inc">${fmtHK(sumInc)}</div></div>
     <div class="kpi-box"><div class="lbl">支出</div><div class="val c-exp">${fmtHK(sumExp)}</div></div>
     <div class="kpi-box"><div class="lbl">投資/儲蓄</div><div class="val c-inv">${fmtHK(sumInv)}</div></div>`;
+
+  // Savings Rate & MoM comparison
+  const insightEl = document.getElementById('anaInsightRow');
+  if (insightEl) {
+    const netRate = sumInc > 0 ? (((sumInc - sumExp) / sumInc) * 100).toFixed(1) + '%' : '—';
+    let momHtml = '';
+    if (ui.anaMonth !== 'all' && /^\d{4}-\d{2}$/.test(ui.anaMonth)) {
+      const [yy, mm] = ui.anaMonth.split('-').map(Number);
+      const pd = new Date(yy, mm - 2, 1);
+      const prevM = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, '0')}`;
+      const prevExp = allScopeTxs.filter(t => t.type === 'expense' && getMonthStr(t.date) === prevM).reduce((s, t) => s + t.amount, 0);
+      if (prevExp > 0) {
+        const diff = sumExp - prevExp;
+        const pct = (diff / prevExp) * 100;
+        const cls = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+        momHtml = `<span class="mom-pill ${cls}">支出較上月 ${diff >= 0 ? '+' : '-'}${Math.abs(pct).toFixed(0)}%</span>`;
+      }
+    }
+    insightEl.innerHTML = `<div class="hero-sub">淨結餘率（儲蓄＋投資能力）：<b style="color:var(--text)">${netRate}</b>${momHtml}</div>`;
+  }
 
   document.querySelectorAll('#anaTypeSeg button').forEach(b => {
     const at = b.dataset.atype;
@@ -1856,6 +2182,18 @@ function renderAnalysis() {
         <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${r.color}"></div></div>
       </div>`;
   }).join('') : `<div class="empty">所選範圍內未有「${tm.label}」記錄</div>`;
+
+  const topEl = document.getElementById('anaTopItems');
+  const topTitle = document.getElementById('anaTopItemsTitle');
+  if (topEl) {
+    if (topTitle) topTitle.textContent = `最高金額${tm.label}（Top 5）`;
+    const top5 = [...typeTxs].sort((a, b) => b.amount - a.amount).slice(0, 5);
+    topEl.innerHTML = top5.length ? top5.map((t, i) => `
+      <div class="top-item-row">
+        <span><b style="color:var(--accent);margin-right:6px">#${i+1}</b>${esc(t.note || getCatObj(t.sub, ui.anaType, t.category).name)} <span class="hero-sub">${esc(t.date)}</span></span>
+        <b style="color:${tm.color}">${fmtHK(t.amount)}</b>
+      </div>`).join('') : `<div class="empty">無相關項目</div>`;
+  }
 }
 
 function drawDonut(canvas, items, total, fallbackColor) {
@@ -1955,23 +2293,101 @@ function renderSettings() {
     state.methods[ui.methodMgrType].splice(Number(b.dataset.delM), 1);
     saveState(); renderSettings(); toast('已刪除方式');
   }));
+
+  // Render Recurring rules list
+  const rl = document.getElementById('recurringList');
+  if (rl) {
+    const rules = state.recurringRules || [];
+    rl.innerHTML = rules.map(r => `
+      <div class="mgr-row">
+        <div>
+          <div style="font-weight:700">${esc(r.name)} <span class="tx-badge" style="background:var(--surface-2);color:var(--text-muted)">每月${r.day || 1}號</span></div>
+          <div class="hero-sub">${esc(getSubLabel(r.account))} ・ ${(TYPE_META[r.type]||{}).label||''} ・ ${fmtHK(r.amount)}</div>
+        </div>
+        <button class="btn btn-sm btn-danger" data-del-rec="${esc(r.id)}">刪</button>
+      </div>`).join('') || `<div class="hero-sub">暫未有固定收支範本。按右上「+ 新增固定項目」建立。</div>`;
+    rl.querySelectorAll('[data-del-rec]').forEach(b => b.addEventListener('click', () => {
+      state.recurringRules = state.recurringRules.filter(x => x.id !== b.dataset.delRec);
+      state.dirty = true; saveState(); renderSettings(); renderOverview(); toast('已刪除固定項目');
+    }));
+  }
+
+  // Render Backup Health & Snapshots
+  const hg = document.getElementById('backupHealthGrid');
+  const sl = document.getElementById('snapshotList');
+  if (hg) {
+    let snaps = [];
+    try { snaps = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || '[]'); } catch (e) {}
+    const syncTxt = state.syncUrl ? (state.dirty ? '待同步' : (state.lastSyncTime || '已連線')) : '未設定';
+    const exportTxt = state.lastJsonExportDate || '尚未備份';
+    hg.innerHTML = `
+      <div class="health-box"><div class="hl">本地總筆數</div><div class="hv">${state.transactions.length} 筆</div></div>
+      <div class="health-box"><div class="hl">雲端同步狀態</div><div class="hv" style="color:${state.dirty ? 'var(--warn)' : (state.syncUrl ? 'var(--income)' : 'var(--text-muted)')}">${esc(syncTxt)}</div></div>
+      <div class="health-box"><div class="hl">上次 JSON 備份</div><div class="hv">${esc(exportTxt)}</div></div>
+      <div class="health-box"><div class="hl">自動本地快照</div><div class="hv">${snaps.length} / 5 份</div></div>`;
+    if (sl) {
+      sl.innerHTML = snaps.length ? `<div class="hero-sub" style="margin-bottom:4px">歷史快照（誤刪可一鍵還原）：</div>` + snaps.map((sn, i) => `
+        <div class="mgr-row" style="padding:5px 0">
+          <span class="hero-sub"><b>${esc(sn.date)}</b> ・ ${sn.count} 筆</span>
+          <button class="btn btn-sm" data-restore-snap="${i}">還原</button>
+        </div>`).join('') : '';
+      sl.querySelectorAll('[data-restore-snap]').forEach(b => b.addEventListener('click', () => {
+        const sn = snaps[Number(b.dataset.restoreSnap)];
+        if (!sn || !confirm(`確定要還原到 ${sn.date} 的快照（共 ${sn.count} 筆記錄）？`)) return;
+        try {
+          const parsed = JSON.parse(sn.data);
+          state = Object.assign(state, parsed);
+          state.dirty = true;
+          saveState(); renderAll(); toast(`已還原 ${sn.date} 快照`);
+        } catch (err) { toast('快照讀取失敗'); }
+      }));
+    }
+  }
 }
 
 // ==================== ENTRY MODAL (Account -> Type -> Dynamic Category) ====================
 let currentEntryType = 'expense';
 
 function openEntryModal(preset = {}) {
+  ui.editingTxId = null;
+  document.getElementById('entryModalTitle').textContent = '新增記錄';
+  document.getElementById('btnSaveEntry').textContent = '儲存記錄';
   const acctSel = document.getElementById('entryAccount');
   const defSub = preset.account || (ui.sub === 'property_claims' ? 'property_bank' : ui.sub);
   acctSel.value = ['personal','dating_daily','dating_travel','dating_home','dating_bank','property_general','property_bank'].includes(defSub) ? defSub : 'personal';
-  document.getElementById('entryHinPay').checked = false;
+  document.getElementById('entryHinPay').checked = !!preset.hinPaid;
 
   currentEntryType = preset.type || 'expense';
   document.getElementById('entryDate').value = preset.date || getTodayStr();
   document.getElementById('entryAmount').value = preset.amount !== undefined ? preset.amount : '';
+  if (document.getElementById('entryCalcHint')) document.getElementById('entryCalcHint').textContent = '';
   document.getElementById('entryNote').value = preset.note || '';
+  if (preset.interestPart) document.getElementById('entryPart').value = preset.interestPart;
 
   syncEntrySelectors(preset.category, preset.method);
+  document.getElementById('entryModal').classList.add('open');
+  setTimeout(() => document.getElementById('entryAmount').focus(), 120);
+}
+
+function openEditTxModal(tx) {
+  ui.editingTxId = tx.id;
+  document.getElementById('entryModalTitle').textContent = '編輯記錄';
+  document.getElementById('btnSaveEntry').textContent = '儲存修改';
+  const acctSel = document.getElementById('entryAccount');
+  let displaySub = tx.sub || 'personal';
+  // If viewing property_general and editing an A-part record, default selector to property_general
+  if (displaySub === 'property_bank' && tx.interestPart === 'A' && ui.sub === 'property_general') {
+    displaySub = 'property_general';
+  }
+  acctSel.value = ['personal','dating_daily','dating_travel','dating_home','dating_bank','property_general','property_bank'].includes(displaySub) ? displaySub : 'personal';
+  currentEntryType = tx.type || 'expense';
+  document.getElementById('entryDate').value = tx.date || getTodayStr();
+  document.getElementById('entryAmount').value = tx.amount;
+  document.getElementById('entryNote').value = tx.note || '';
+  if (tx.interestPart) document.getElementById('entryPart').value = tx.interestPart;
+  document.getElementById('entryHinPay').checked = !!tx.hinPaid;
+  document.getElementById('entryLinkInterest').checked = !!tx.linkedPropId;
+  syncEntrySelectors(tx.category, tx.method);
   document.getElementById('entryModal').classList.add('open');
   setTimeout(() => document.getElementById('entryAmount').focus(), 120);
 }
@@ -1998,8 +2414,32 @@ function syncEntrySelectors(selCat, selMethod) {
   document.getElementById('entryHinPayWrap').style.display = (currentEntryType === 'expense' && (sub === 'dating_daily' || sub === 'dating_travel' || sub === 'property_general')) ? '' : 'none';
 }
 
+function evalAmountExpr(raw) {
+  const s = String(raw || '').replace(/,/g, '').replace(/×/g, '*').replace(/÷/g, '/').trim();
+  if (!s) return 0;
+  if (/^[0-9.+\-*/()\s]+$/.test(s)) {
+    try {
+      const val = Function('"use strict";return (' + s + ')')();
+      if (typeof val === 'number' && isFinite(val)) return Math.round(val * 100) / 100;
+    } catch (e) {}
+  }
+  return parseAmt(s);
+}
+
+function updateCalcHint() {
+  const raw = document.getElementById('entryAmount').value || '';
+  const hint = document.getElementById('entryCalcHint');
+  if (!hint) return;
+  if (/[+\-*/×÷]/.test(raw)) {
+    const v = evalAmountExpr(raw);
+    hint.textContent = v > 0 ? `= ${fmtHK(v)}` : '算式未完成';
+  } else {
+    hint.textContent = '';
+  }
+}
+
 function saveEntry() {
-  const amount = parseAmt(document.getElementById('entryAmount').value);
+  const amount = evalAmountExpr(document.getElementById('entryAmount').value);
   if (amount <= 0) { toast('請輸入大於 0 的金額'); return; }
   const sub = document.getElementById('entryAccount').value;
   const acct = sub.startsWith('dating') ? 'dating' : sub.startsWith('property') ? 'property' : 'personal';
@@ -2007,10 +2447,88 @@ function saveEntry() {
   const category = document.getElementById('entryCategory').value;
   const method = document.getElementById('entryMethod').value;
   const note = document.getElementById('entryNote').value.trim();
+  const hinPaid = (currentEntryType === 'expense' && (sub === 'dating_daily' || sub === 'dating_travel' || sub === 'property_general') && document.getElementById('entryHinPay').checked);
+
+  if (ui.editingTxId) {
+    const id = ui.editingTxId;
+    const existing = state.transactions.find(t => t.id === id);
+    if (!existing) { ui.editingTxId = null; closeModal('entryModal'); return; }
+
+    existing.account = acct;
+    existing.sub = (sub === 'property_general' ? 'property_bank' : sub);
+    existing.type = currentEntryType;
+    existing.category = category;
+    existing.method = method;
+    existing.date = date;
+    existing.amount = amount;
+    existing.note = note;
+    existing.updatedAt = new Date().toISOString();
+    if (sub === 'property_general') existing.interestPart = 'A';
+    else if (sub === 'property_bank') existing.interestPart = document.getElementById('entryPart').value;
+    else delete existing.interestPart;
+    if (hinPaid) existing.hinPaid = true; else delete existing.hinPaid;
+
+    // Sync linked property claim (pc_hin_${id})
+    state.propertyClaims = state.propertyClaims.filter(c => c.id !== 'pc_hin_' + id);
+    if (hinPaid && sub === 'property_general') {
+      state.propertyClaims.push({
+        id: 'pc_hin_' + id, person: 'Hin', date,
+        item: note || category || '物業支出 (Hin支付)', amount, kind: 'out', settled: false
+      });
+    }
+    // Sync linked trip claim item (ti_${id})
+    state.trips.forEach(tr => {
+      const idx = (tr.items || []).findIndex(it => it.id === 'ti_' + id);
+      if (idx >= 0) {
+        const rem = tr.items.splice(idx, 1)[0];
+        tr.total = Math.max(0, parseAmt(tr.total) - parseAmt(rem.amount));
+        tr.claimTotal = Math.max(0, parseAmt(tr.claimTotal) - parseAmt(rem.amount));
+        tr.remaining = Math.max(0, parseAmt(tr.remaining) - parseAmt(rem.amount));
+      }
+    });
+    if (hinPaid && (sub === 'dating_daily' || sub === 'dating_travel')) {
+      const isTravel = sub === 'dating_travel';
+      const tid = isTravel ? 'trip_travel_hin' : 'trip_daily_hin';
+      const tname = isTravel ? '國際探險待支 (Hin)' : '日常探險待支 (Hin)';
+      let targetTrip = state.trips.find(t => t.id === tid);
+      if (!targetTrip) {
+        targetTrip = { id: tid, name: tname, payer: 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] };
+        state.trips.unshift(targetTrip);
+      }
+      targetTrip.items.push({ id: 'ti_' + id, date, description: note || category || (isTravel ? '國際探險支出' : '日常探險支出'), amount, payer: 'Hin', payMode: 'Hin待支' });
+      targetTrip.total = parseAmt(targetTrip.total) + amount;
+      targetTrip.claimTotal = parseAmt(targetTrip.claimTotal) + amount;
+      targetTrip.remaining = parseAmt(targetTrip.remaining) + amount;
+    }
+
+    // Sync linked Property Bank B-part transfer if present
+    if (sub === 'dating_bank' && currentEntryType === 'invest_save' && document.getElementById('entryLinkInterest').checked) {
+      const propId = existing.linkedPropId || ('prop_link_' + id);
+      existing.linkedPropId = propId;
+      const linked = state.transactions.find(t => t.id === propId);
+      if (linked) {
+        linked.date = date; linked.amount = amount; linked.note = `拍拖轉入：${note || '轉至利息戶口'}`;
+      } else {
+        state.transactions.push({
+          id: propId, account: 'property', sub: 'property_bank', interestPart: 'B',
+          type: 'income', category: '其他', method: '轉帳', date, amount,
+          note: `拍拖轉入：${note || '轉至利息戶口'}`, linkedDatingId: id
+        });
+      }
+    } else if (existing.linkedPropId) {
+      state.transactions = state.transactions.filter(t => t.id !== existing.linkedPropId);
+      delete existing.linkedPropId;
+    }
+
+    ui.editingTxId = null;
+    state.dirty = true;
+    saveState(); closeModal('entryModal'); toast('已更新記錄'); renderAll();
+    if (state.syncUrl) pushToSheet(true);
+    return;
+  }
 
   const id = 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-  const hinPaid = (currentEntryType === 'expense' && (sub === 'dating_daily' || sub === 'dating_travel' || sub === 'property_general') && document.getElementById('entryHinPay').checked);
-  const tx = { id, account: acct, sub: (sub === 'property_general' ? 'property_bank' : sub), type: currentEntryType, category, method, date, amount, note };
+  const tx = { id, account: acct, sub: (sub === 'property_general' ? 'property_bank' : sub), type: currentEntryType, category, method, date, amount, note, updatedAt: new Date().toISOString() };
   if (sub === 'property_general') tx.interestPart = 'A';
   if (sub === 'property_bank') tx.interestPart = document.getElementById('entryPart').value;
   if (hinPaid) tx.hinPaid = true;
@@ -2054,6 +2572,7 @@ function saveEntry() {
     });
   }
 
+  state.dirty = true;
   saveState(); closeModal('entryModal'); toast('已儲存記錄'); renderAll();
   if (state.syncUrl) pushToSheet(true);
 }
@@ -2088,25 +2607,65 @@ function openMethodModal(type) {
   document.getElementById('methodModal').classList.add('open');
 }
 
+function resetScForm() {
+  ui.editingScId = null;
+  document.getElementById('scFormTitle').textContent = '新增快捷鍵';
+  document.getElementById('btnSaveSc').textContent = '加入快捷鍵';
+  document.getElementById('btnCancelScEdit').style.display = 'none';
+  document.getElementById('scName').value = '';
+  document.getElementById('scAmount').value = '';
+  document.getElementById('scVariable').checked = true;
+}
+
 function openScModal() {
-  renderScModalList();
+  resetScForm();
+  const curSub = getActiveShortcutSub();
+  const scAcct = document.getElementById('scAccount');
+  if ([...scAcct.options].some(o => o.value === curSub)) scAcct.value = curSub;
   syncScFormSelectors();
+  renderScModalList();
   document.getElementById('scModal').classList.add('open');
 }
 
 function renderScModalList() {
   const el = document.getElementById('scMgrList');
-  el.innerHTML = state.shortcuts.map(sc => `
+  const selSub = document.getElementById('scAccount').value;
+  const scoped = state.shortcuts.filter(sc => (sc.account || 'personal') === selSub);
+  const head = `<div class="hero-sub" style="margin-bottom:8px">目前顯示：<b>${esc(getSubLabel(selSub))}</b>（共 ${scoped.length} 個快捷鍵，切換下方「帳目」即可管理其他帳目）</div>`;
+  el.innerHTML = head + (scoped.map(sc => `
     <div class="mgr-row">
       <div>
         <div style="font-weight:700">${esc(sc.name)}</div>
-        <div class="hero-sub">${(TYPE_META[sc.type]||{}).label||''} ・ ${esc(getCatObj(sc.account, sc.type, sc.category).name)} ・ ${sc.variable ? '金額浮動' : fmtHK(sc.amount)}</div>
+        <div class="hero-sub">${(TYPE_META[sc.type]||{}).label||''} ・ ${esc(getCatObj(sc.account || selSub, sc.type, sc.category).name)} ・ ${sc.variable ? '金額浮動' : fmtHK(sc.amount)}</div>
       </div>
-      <button class="btn btn-sm btn-danger" data-del-sc="${esc(sc.id)}">刪</button>
-    </div>`).join('') || `<div class="hero-sub">暫時未有快捷鍵</div>`;
+      <div class="inline-row">
+        <button class="btn btn-sm" data-edit-sc="${esc(sc.id)}">編輯</button>
+        <button class="btn btn-sm btn-danger" data-del-sc="${esc(sc.id)}">刪</button>
+      </div>
+    </div>`).join('') || `<div class="hero-sub">此帳目暫未有快捷鍵</div>`);
+  el.querySelectorAll('[data-edit-sc]').forEach(b => b.addEventListener('click', () => {
+    const sc = state.shortcuts.find(x => x.id === b.dataset.editSc);
+    if (!sc) return;
+    ui.editingScId = sc.id;
+    document.getElementById('scAccount').value = sc.account || 'personal';
+    document.getElementById('scType').value = sc.type || 'expense';
+    syncScFormSelectors();
+    document.getElementById('scCat').value = sc.category;
+    document.getElementById('scMethod').value = sc.method;
+    document.getElementById('scName').value = sc.name || '';
+    document.getElementById('scVariable').checked = !!sc.variable;
+    document.getElementById('scAmount').value = sc.variable ? '' : (sc.amount || '');
+    document.getElementById('scFormTitle').textContent = '編輯快捷鍵';
+    document.getElementById('btnSaveSc').textContent = '儲存修改';
+    document.getElementById('btnCancelScEdit').style.display = '';
+  }));
   el.querySelectorAll('[data-del-sc]').forEach(b => b.addEventListener('click', () => {
+    if (ui.editingScId === b.dataset.delSc) resetScForm();
+    state.deletedIds = Array.from(new Set([...(state.deletedIds || []), b.dataset.delSc]));
     state.shortcuts = state.shortcuts.filter(x => x.id !== b.dataset.delSc);
-    saveState(); renderScModalList(); renderShortcutStrip(); toast('已刪除快捷鍵');
+    state.dirty = true;
+    saveState(); renderScModalList(); renderShortcutStrip(); renderSyncBadge(); toast('已刪除快捷鍵');
+    if (state.syncUrl) pushToSheet(true);
   }));
 }
 
@@ -2150,26 +2709,127 @@ function openTripModal(mode, tripId = '') {
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 // ==================== SYNC / EXPORT ====================
+function getNowTimeStr() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function buildSheetSyncPayload() {
+  const personalRows = state.transactions
+    .filter(t => t.account === 'personal' || t.sub === 'personal')
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+    .map(t => [t.id, t.date, (TYPE_META[t.type]||{}).label || t.type, getCatObj('personal', t.type, t.category).name, t.method || '', t.amount, t.note || '', new Date().toISOString()]);
+  return {
+    action: 'saveAll',
+    personalRows,
+    payload: {
+      transactions: state.transactions, trips: state.trips, propertyClaims: state.propertyClaims,
+      categoryTree: state.categoryTree, methods: state.methods, shortcuts: state.shortcuts,
+      deletedIds: state.deletedIds || []
+    }
+  };
+}
+
 async function pushToSheet(silent = false) {
   if (!state.syncUrl) { if (!silent) toast('請先於設定輸入 Apps Script 網址'); return; }
   const btn = document.getElementById('btnSyncNow'); btn.classList.add('syncing');
+  state.lastSyncStatus = 'syncing'; renderSyncBadge();
   try {
     const res = await fetch(state.syncUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'saveAll', payload: {
-        transactions: state.transactions, trips: state.trips, propertyClaims: state.propertyClaims,
-        categoryTree: state.categoryTree, methods: state.methods, shortcuts: state.shortcuts
-      }})
+      body: JSON.stringify(buildSheetSyncPayload())
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    if (!silent) toast('已上傳同步至 Google 試算表');
-  } catch (e) { if (!silent) toast('同步失敗：請確認 Apps Script 網址與權限'); }
+    let ok = true;
+    try {
+      const txt = await res.text();
+      if (txt && txt.trim().startsWith('{')) {
+        const j = JSON.parse(txt);
+        if (j.ok === false || j.error) throw new Error(j.error || 'Apps Script 回傳錯誤');
+      }
+    } catch (parseErr) {
+      if (parseErr.message && parseErr.message.includes('Apps Script')) throw parseErr;
+    }
+    if (ok) {
+      state.dirty = false;
+      state.lastSyncStatus = 'ok';
+      state.lastSyncTime = getNowTimeStr();
+      state.lastSyncMsg = '';
+      saveState(); renderSyncBadge();
+      if (!silent) toast('已上傳同步至 Google 試算表');
+    }
+  } catch (e) {
+    state.lastSyncStatus = 'error';
+    state.lastSyncMsg = e.message || '同步失敗';
+    saveState(); renderSyncBadge();
+    toast('試算表同步失敗：請到設定檢查 Apps Script 網址與新版程式碼');
+  }
   finally { btn.classList.remove('syncing'); }
+}
+
+function mergeArraysById(localArr, remoteArr, deletedSet) {
+  const map = new Map();
+  const put = (item) => {
+    if (!item || !item.id || deletedSet.has(item.id)) return;
+    const prev = map.get(item.id);
+    if (!prev) { map.set(item.id, item); return; }
+    const tPrev = prev.updatedAt || '';
+    const tNew = item.updatedAt || '';
+    // Keep newer updatedAt; if equal/missing, prefer local (prev inserted first only if local-first)
+    if (tNew && (!tPrev || tNew > tPrev)) map.set(item.id, item);
+  };
+  (Array.isArray(localArr) ? localArr : []).forEach(put);
+  (Array.isArray(remoteArr) ? remoteArr : []).forEach(put);
+  return Array.from(map.values());
+}
+
+async function smartSyncWithSheet(silent = false) {
+  if (!state.syncUrl) { if (!silent) toast('請先於設定輸入 Apps Script 網址'); return; }
+  const btn = document.getElementById('btnSyncNow'); btn.classList.add('syncing');
+  state.lastSyncStatus = 'syncing'; renderSyncBadge();
+  try {
+    let remote = null;
+    try {
+      const res = await fetch(state.syncUrl + (state.syncUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) {
+        const txt = await res.text();
+        if (txt && txt.trim().startsWith('{')) remote = JSON.parse(txt);
+      }
+    } catch (readErr) {
+      // If remote is empty/first-time setup, proceed to push local data safely
+    }
+
+    if (remote && Array.isArray(remote.transactions)) {
+      const mergedDeleted = Array.from(new Set([...(state.deletedIds || []), ...(Array.isArray(remote.deletedIds) ? remote.deletedIds : [])]));
+      const delSet = new Set(mergedDeleted);
+      state.deletedIds = mergedDeleted;
+      state.transactions = mergeArraysById(state.transactions, remote.transactions, delSet);
+      state.propertyClaims = mergeArraysById(state.propertyClaims, remote.propertyClaims || [], delSet);
+      state.shortcuts = mergeArraysById(state.shortcuts, remote.shortcuts || [], delSet);
+      if (Array.isArray(remote.trips) && remote.trips.length) {
+        state.trips = mergeArraysById(state.trips, remote.trips, delSet);
+      }
+      saveState(); renderAll();
+    }
+    // Always push the complete merged state back up to the Sheet so both sides stay 100% in sync!
+    await pushToSheet(true);
+    if (!silent && state.lastSyncStatus === 'ok') {
+      toast('已完成智慧雙向合併同步，兩邊資料已一致');
+    }
+  } catch (e) {
+    state.lastSyncStatus = 'error';
+    state.lastSyncMsg = e.message || '合併同步失敗';
+    saveState(); renderSyncBadge();
+    if (!silent) toast('同步失敗：請檢查網絡或 Apps Script 部署權限');
+  } finally {
+    btn.classList.remove('syncing');
+  }
 }
 
 async function pullFromSheet() {
   if (!state.syncUrl) { toast('請先輸入 Apps Script 網址'); return; }
+  if (state.transactions.length && !confirm('從試算表拉取會覆蓋本地資料。確定要拉取嗎？（建議如有新資料，先按「上傳覆蓋試算表」）')) return;
   const btn = document.getElementById('btnSyncNow'); btn.classList.add('syncing');
   try {
     const res = await fetch(state.syncUrl + (state.syncUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
@@ -2178,11 +2838,47 @@ async function pullFromSheet() {
       state.transactions = data.transactions;
       if (Array.isArray(data.trips)) state.trips = data.trips;
       if (Array.isArray(data.propertyClaims)) state.propertyClaims = data.propertyClaims;
+      if (Array.isArray(data.shortcuts)) state.shortcuts = data.shortcuts;
+      state.lastSyncStatus = 'ok';
+      state.lastSyncTime = getNowTimeStr();
       saveState(); renderAll(); toast('已從試算表拉取最新數據');
     } else toast('試算表未有相容格式數據');
-  } catch (e) { toast('拉取失敗：請檢查網絡或 Apps Script 部署權限'); }
+  } catch (e) {
+    state.lastSyncStatus = 'error';
+    renderSyncBadge();
+    toast('拉取失敗：請檢查網絡或 Apps Script 部署權限');
+  }
   finally { btn.classList.remove('syncing'); }
 }
+
+const GAS_SCRIPT_TEMPLATE = `function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var body = JSON.parse(e.postData.contents);
+  var p = body.payload || body;
+  // 1) 更新「個人_收支」分頁（即時寫入所有最新個人記錄）
+  if (Array.isArray(body.personalRows)) {
+    var sh = ss.getSheetByName('個人_收支') || ss.insertSheet('個人_收支');
+    var header = [['ID','日期','類型','分類','方式','金額(HK$)','備註','更新時間']];
+    var rows = header.concat(body.personalRows);
+    sh.getRange(1, 1, Math.max(sh.getLastRow(), rows.length), 8).clearContent();
+    sh.getRange(1, 1, rows.length, 8).setValues(rows);
+  }
+  // 2) 保存完整 JSON 狀態至 _AppState 分頁，供雙向同步拉取
+  var st = ss.getSheetByName('_AppState') || ss.insertSheet('_AppState');
+  var raw = JSON.stringify(p);
+  var chunks = [];
+  for (var i = 0; i < raw.length; i += 45000) chunks.push([raw.slice(i, i + 45000)]);
+  st.clearContents();
+  if (chunks.length) st.getRange(1, 1, chunks.length, 1).setValues(chunks);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, updated: new Date().toISOString() })).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var st = ss.getSheetByName('_AppState');
+  if (!st) return ContentService.createTextOutput('{}').setMimeType(ContentService.MimeType.JSON);
+  var vals = st.getRange(1, 1, st.getLastRow(), 1).getValues().map(function(r){ return r[0]; }).join('');
+  return ContentService.createTextOutput(vals || '{}').setMimeType(ContentService.MimeType.JSON);
+}`;
 
 function exportCsv() {
   const rows = [['日期','帳目','子帳目','部分','類型','分類','方式','金額','備註']];
@@ -2196,9 +2892,13 @@ function exportCsv() {
 }
 
 function exportJson() {
+  state.lastJsonExportDate = getTodayStr();
+  saveState();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.download = `財務管理備份_${getTodayStr()}.json`; a.click(); toast('已下載 JSON 備份');
+  a.download = `財務管理備份_${getTodayStr()}.json`; a.click();
+  if (ui.view === 'settings') renderSettings();
+  toast('已下載 JSON 備份');
 }
 
 // ==================== EVENT WIRING ====================
@@ -2230,6 +2930,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Entry modal: Account change -> refresh categories! Type change -> refresh categories & methods!
   document.getElementById('entryAccount').addEventListener('change', () => syncEntrySelectors());
   document.querySelectorAll('#entryTypeSeg button').forEach(b => b.addEventListener('click', () => { currentEntryType = b.dataset.etype; syncEntrySelectors(); }));
+  document.getElementById('entryAmount').addEventListener('input', updateCalcHint);
   document.getElementById('btnSaveEntry').addEventListener('click', saveEntry);
   document.getElementById('btnQuickAddCat').addEventListener('click', () => openCatModal(document.getElementById('entryAccount').value, currentEntryType));
   document.getElementById('btnQuickAddMethod').addEventListener('click', () => openMethodModal(currentEntryType));
@@ -2271,6 +2972,43 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAll(); toast('已儲存方式');
   });
 
+  // Recurring rules modal
+  const syncRecSel = () => {
+    const sub = document.getElementById('recAccount').value;
+    const t = document.getElementById('recType').value;
+    document.getElementById('recCat').innerHTML = getCatList(sub, t).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    document.getElementById('recMethod').innerHTML = (state.methods[t] || []).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  };
+  document.getElementById('btnAddRecurring').addEventListener('click', () => {
+    document.getElementById('recAccount').value = getActiveShortcutSub();
+    document.getElementById('recType').value = 'expense';
+    document.getElementById('recName').value = '';
+    document.getElementById('recAmount').value = '';
+    document.getElementById('recDay').value = '1';
+    syncRecSel();
+    document.getElementById('recurringModal').classList.add('open');
+  });
+  document.getElementById('recAccount').addEventListener('change', syncRecSel);
+  document.getElementById('recType').addEventListener('change', syncRecSel);
+  document.getElementById('btnSaveRecurring').addEventListener('click', () => {
+    const name = document.getElementById('recName').value.trim();
+    const amount = parseAmt(document.getElementById('recAmount').value);
+    if (!name || amount <= 0) { toast('請填寫名稱及有效金額'); return; }
+    state.recurringRules = state.recurringRules || [];
+    state.recurringRules.push({
+      id: 'rec_' + Date.now(), name, amount,
+      account: document.getElementById('recAccount').value,
+      type: document.getElementById('recType').value,
+      category: document.getElementById('recCat').value,
+      method: document.getElementById('recMethod').value,
+      day: Math.min(28, Math.max(1, Number(document.getElementById('recDay').value) || 1)),
+      lastPostedMonth: ''
+    });
+    state.dirty = true;
+    saveState(); closeModal('recurringModal'); renderAll(); toast('已新增每月固定項目');
+    if (state.syncUrl) pushToSheet(true);
+  });
+
   // Settings controls
   document.getElementById('catMgrSub').addEventListener('change', e => { ui.catMgrSub = e.target.value; renderSettings(); });
   document.querySelectorAll('#catMgrTypeSeg button').forEach(b => b.addEventListener('click', () => { ui.catMgrType = b.dataset.ctype; renderSettings(); }));
@@ -2286,22 +3024,34 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('#anaTypeSeg button').forEach(b => b.addEventListener('click', () => { ui.anaType = b.dataset.atype; renderAnalysis(); }));
 
   // Shortcuts
-  document.getElementById('scAccount').addEventListener('change', syncScFormSelectors);
+  document.getElementById('scAccount').addEventListener('change', () => { syncScFormSelectors(); renderScModalList(); });
   document.getElementById('scType').addEventListener('change', syncScFormSelectors);
+  document.getElementById('btnCancelScEdit').addEventListener('click', resetScForm);
   document.getElementById('btnSaveSc').addEventListener('click', () => {
     const name = document.getElementById('scName').value.trim();
     if (!name) { toast('請輸入快捷鍵名稱'); return; }
     const variable = document.getElementById('scVariable').checked;
-    state.shortcuts.push({
-      id: 'sc_' + Date.now(), name,
+    const payload = {
+      name,
       account: document.getElementById('scAccount').value,
       type: document.getElementById('scType').value,
       category: document.getElementById('scCat').value,
       method: document.getElementById('scMethod').value,
-      variable, amount: variable ? 0 : parseAmt(document.getElementById('scAmount').value)
-    });
-    saveState(); document.getElementById('scName').value = ''; document.getElementById('scAmount').value = '';
-    renderScModalList(); renderShortcutStrip(); toast('已加入快捷鍵');
+      variable,
+      amount: variable ? 0 : parseAmt(document.getElementById('scAmount').value)
+    };
+    if (ui.editingScId) {
+      const existing = state.shortcuts.find(x => x.id === ui.editingScId);
+      if (existing) Object.assign(existing, payload);
+      toast('已更新快捷鍵');
+    } else {
+      state.shortcuts.push(Object.assign({ id: 'sc_' + Date.now() }, payload));
+      toast('已加入快捷鍵');
+    }
+    state.dirty = true;
+    saveState(); resetScForm();
+    renderScModalList(); renderShortcutStrip(); renderSyncBadge();
+    if (state.syncUrl) pushToSheet(true);
   });
 
   // Property Claims
@@ -2311,7 +3061,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const item = document.getElementById('pcItem').value.trim();
     if (!person || amount <= 0) { toast('請填寫待支人及金額'); return; }
     state.propertyClaims.push({ id: 'pc_' + Date.now(), person, amount, kind: document.getElementById('pcKind').value, date: normDate(document.getElementById('pcDate').value), item: item || '待支項目', settled: false });
-    saveState(); closeModal('propClaimModal'); renderOverview(); toast('已新增物業待支記錄');
+    state.dirty = true;
+    saveState(); closeModal('propClaimModal'); renderOverview(); renderSyncBadge(); toast('已新增物業待支記錄');
+    if (state.syncUrl) pushToSheet(true);
   });
 
   // Trips
@@ -2338,6 +3090,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.transactions.push({ id: 'tx_trv_' + Date.now(), account: 'dating', sub: 'dating_travel', type: 'expense', category: mapCat('dating_travel','expense',desc,''), method: '轉帳', date, amount: amt, note: `${t.name.split(' ')[0]}：${desc || '旅遊支出'}` });
     }
     saveState(); closeModal('tripModal'); renderOverview(); toast('已新增旅遊項目');
+    if (state.syncUrl) pushToSheet(true);
   });
   document.getElementById('btnSaveTripClaim').addEventListener('click', () => {
     const t = state.trips.find(x => x.id === document.getElementById('tcTripId').value);
@@ -2345,6 +3098,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!t || amt <= 0) { toast('請輸入有效金額'); return; }
     t.remaining = Math.max(0, parseAmt(t.remaining) - amt);
     saveState(); closeModal('tripModal'); renderOverview(); toast('已扣除待 Claim 金額');
+    if (state.syncUrl) pushToSheet(true);
   });
 
   // SMS smart parser
@@ -2360,9 +3114,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Sync & Backup
   document.getElementById('btnSaveSyncUrl').addEventListener('click', () => { state.syncUrl = document.getElementById('syncUrlInput').value.trim(); saveState(); renderSyncBadge(); toast('已儲存同步網址'); });
+  document.getElementById('btnSmartSync').addEventListener('click', () => smartSyncWithSheet(false));
   document.getElementById('btnPushSync').addEventListener('click', () => pushToSheet(false));
   document.getElementById('btnPullSync').addEventListener('click', pullFromSheet);
-  document.getElementById('btnSyncNow').addEventListener('click', () => state.syncUrl ? pullFromSheet() : toast('請先到設定填寫 Google 試算表同步網址'));
+  document.getElementById('btnSyncNow').addEventListener('click', () => state.syncUrl ? smartSyncWithSheet(false) : toast('請先到設定填寫 Google 試算表同步網址'));
+  window.addEventListener('online', () => { if (state.syncUrl && state.dirty) smartSyncWithSheet(true); });
   document.getElementById('btnExportJson').addEventListener('click', exportJson);
   document.getElementById('importJsonInput').addEventListener('change', e => {
     const file = e.target.files[0]; if (!file) return;
@@ -2386,13 +3142,28 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btnShowGasHelp').addEventListener('click', () => {
-    document.getElementById('infoModalTitle').textContent = 'Google 試算表同步設定';
-    document.getElementById('infoModalBody').innerHTML = `<ol style="padding-left:18px;margin:0"><li>打開 Google 試算表 → <b>擴充功能 → Apps Script</b>。</li><li>部署 Web App 為「<b>任何人</b>」可存取。</li><li>將部署後的 <code>/exec</code> 網址貼入本頁，即可雙向同步。</li></ol>`;
+    document.getElementById('infoModalTitle').textContent = 'Google 試算表同步設定（新版總表）';
+    document.getElementById('infoModalBody').innerHTML = `
+      <ol style="padding-left:18px;margin:0 0 10px">
+        <li>打開「<b>個人・拍拖・物業 財務總表</b>」→ <b>擴充功能 → Apps Script</b>。</li>
+        <li>清空原有程式碼，貼上下方新版同步程式碼並儲存。</li>
+        <li>點選 <b>部署 → 新增部署作業 → 網頁應用程式</b>，執行身分選「<b>我</b>」、存取權選「<b>任何人</b>」。</li>
+        <li>複製產生的 <code>/exec</code> 網址，貼入 App 設定並按「<b>儲存網址</b>」及「<b>上傳覆蓋試算表</b>」。</li>
+      </ol>
+      <textarea class="textarea" id="gasCodeBox" rows="8" readonly style="font-family:monospace;font-size:11px">${esc(GAS_SCRIPT_TEMPLATE)}</textarea>
+      <button class="btn btn-primary btn-sm" style="margin-top:8px;width:100%" id="btnCopyGasCode">一鍵複製新版 Apps Script 程式碼</button>`;
     document.getElementById('infoModal').classList.add('open');
+    document.getElementById('btnCopyGasCode').addEventListener('click', () => {
+      const box = document.getElementById('gasCodeBox');
+      box.select();
+      try { navigator.clipboard.writeText(GAS_SCRIPT_TEMPLATE); toast('已複製 Apps Script 程式碼'); }
+      catch (e) { document.execCommand('copy'); toast('已複製 Apps Script 程式碼'); }
+    });
   });
 
   window.addEventListener('resize', () => { if (ui.view === 'analysis') renderAnalysis(); });
   renderAll();
+  if (state.syncUrl && state.dirty) { setTimeout(() => smartSyncWithSheet(true), 1200); }
 });
 </script>
 </body>
