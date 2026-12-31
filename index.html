@@ -1036,7 +1036,7 @@ const DEFAULT_CATEGORY_TREE = {
     invest_save: makeCats(['投資', '儲蓄', '其他'])
   },
   dating_daily: {
-    expense: makeCats(['早餐', '午餐', '下午茶', '晚餐', '宵夜', '甜點', '飲品', '咖啡店', '酒吧', '小食', '雪糕', '門票', '飯店', '行李寄存', '影相', '娛樂', '其他']),
+    expense: makeCats(['早餐', '午餐', '下午茶', '晚餐', '宵夜', '甜品', '飲品', '咖啡店', '酒吧', '小食', '雪糕', '門票', '酒店', '行李寄存', '影相', '娛樂', '其他']),
     income: makeCats(['Cobby', 'Hin', '利息', '利息(利息戶口)', '信用卡現金回饋', '其他']),
     invest_save: makeCats(['投資', '儲蓄', '其他'])
   },
@@ -1122,7 +1122,7 @@ function mapCat(sub, txType, rawName, note) {
       return '其他';
     }
     if (txType === 'expense') {
-      const keys = ['早餐','午餐','下午茶','晚餐','宵夜','甜點','飲品','咖啡店','酒吧','小食','雪糕','門票','飯店','行李寄存','影相','娛樂'];
+      const keys = ['早餐','午餐','下午茶','晚餐','宵夜','甜品','飲品','咖啡店','酒吧','小食','雪糕','門票','酒店','行李寄存','影相','娛樂'];
       for (const k of keys) { if (s.includes(k)) return k; }
       if (sl.includes('cafe') || sl.includes('coffee') || s.includes('咖啡')) return '咖啡店';
       if (s.includes('茶') || s.includes('飲')) return '飲品';
@@ -1180,6 +1180,9 @@ let state = {
   lastSyncMsg: '',
   dirty: false,
   deletedIds: [],
+  categoryUpdatedAt: '',
+  methodsUpdatedAt: '',
+  v54CatRename: false,
   recurringRules: [],
   lastJsonExportDate: '',
   transactions: [],
@@ -1213,7 +1216,7 @@ let ui = {
 };
 
 const V52_RALPH_IN = [{"row": 279, "date": "2023-08-10", "amount": 268.0, "item": "水務訂金", "incCat": "其他"}, {"row": 280, "date": "2023-07-20", "amount": 480.0, "item": "電費(05/23-06/23)", "incCat": "電費津貼"}, {"row": 281, "date": "2023-05-04", "amount": 2097.0, "item": "電費(02/23-04/23)", "incCat": "電費津貼"}, {"row": 282, "date": "2023-05-04", "amount": 1978.0, "item": "電費(02/23-04/23)", "incCat": "電費津貼"}, {"row": 283, "date": "2023-11-11", "amount": 3018.0, "item": "電費(09/23-10/23)", "incCat": "電費津貼"}, {"row": 284, "date": "2024-01-09", "amount": 2727.0, "item": "電費(11/23-12/23)", "incCat": "電費津貼"}, {"row": 285, "date": "2024-03-08", "amount": 1944.78, "item": "電費(01/24-02/24)", "incCat": "電費津貼"}, {"row": 286, "date": "2024-05-15", "amount": 1935.0, "item": "電費(03/24-04/24)", "incCat": "電費津貼"}, {"row": 287, "date": "2024-07-11", "amount": 3026.3, "item": "電費(05/24-06/24)", "incCat": "電費津貼"}, {"row": 288, "date": "2024-09-23", "amount": 3197.32, "item": "電費(07/24-08/24)", "incCat": "電費津貼"}, {"row": 289, "date": "2024-11-12", "amount": 3618.32, "item": "電費(09/24-10/24)", "incCat": "電費津貼"}, {"row": 290, "date": "2025-01-09", "amount": 2686.32, "item": "電費(11/24-12/24)", "incCat": "電費津貼"}, {"row": 291, "date": "2025-02-28", "amount": 2744.23, "item": "電費(12/24-02/25)", "incCat": "電費津貼"}, {"row": 292, "date": "2025-05-19", "amount": 3227.32, "item": "電費(02/25-04/25)", "incCat": "電費津貼"}, {"row": 293, "date": "2025-07-14", "amount": 3584.47, "item": "電費(05/25-06/25)", "incCat": "電費津貼"}, {"row": 294, "date": "2025-09-10", "amount": 3292.0, "item": "電費(07/25-08/25)", "incCat": "電費津貼"}, {"row": 295, "date": "2025-11-12", "amount": 3324.77, "item": "電費(09/25-10/25)", "incCat": "電費津貼"}, {"row": 296, "date": "2026-01-11", "amount": 2233.34, "item": "電費(11/25-12/25)", "incCat": "電費津貼"}, {"row": 297, "date": "2026-03-08", "amount": 2105.0, "item": "電費(01/26-02/26)", "incCat": "電費津貼"}, {"row": 298, "date": "2026-05-12", "amount": 2901.77, "item": "電費(03/26-04/26)", "incCat": "電費津貼"}, {"row": 299, "date": "2026-07-12", "amount": 2745.08, "item": "電費(05/26-06/26)", "incCat": "電費津貼"}, {"row": 300, "date": "2026-09-14", "amount": 2156.07, "item": "電費(07/26-08/26)", "incCat": "電費津貼"}, {"row": 301, "date": "2026-11-09", "amount": 3322.53, "item": "電費(09/26-10/26)", "incCat": "電費津貼"}];
-const V52_CAT_OVERRIDES = {"df_g_15_out": "甜點", "df_g_31_out": "甜點", "df_g_70_out": "甜點", "df_g_123_out": "飯店", "df_g_135_out": "甜點", "df_g_140_out": "甜點", "df_g_178_out": "飯店", "df_g_206_out": "飯店", "df_g_299_out": "飯店", "df_g_301_out": "甜點", "df_g_334_out": "飯店", "df_g_336_out": "甜點", "df_g_358_out": "影相", "df_g_389_out": "甜點", "df_g_391_out": "飯店", "df_g_395_out": "甜點", "df_g_428_out": "小食", "df_g_429_out": "飲品", "df_g_452_out": "飯店"};
+const V52_CAT_OVERRIDES = {"df_g_15_out": "甜品", "df_g_31_out": "甜品", "df_g_70_out": "甜品", "df_g_123_out": "酒店", "df_g_135_out": "甜品", "df_g_140_out": "甜品", "df_g_178_out": "酒店", "df_g_206_out": "酒店", "df_g_299_out": "酒店", "df_g_301_out": "甜品", "df_g_334_out": "酒店", "df_g_336_out": "甜品", "df_g_358_out": "影相", "df_g_389_out": "甜品", "df_g_391_out": "酒店", "df_g_395_out": "甜品", "df_g_428_out": "小食", "df_g_429_out": "飲品", "df_g_452_out": "酒店"};
 
 function catPropOut(item) {
   const s = String(item || '');
@@ -1531,6 +1534,48 @@ function saveState() {
   } catch (e) {}
 }
 
+
+// v5.4: Rename 甜點->甜品 and 飯店->酒店 in 日常探險戶口 without overwriting other user edits
+function migrateDatingDailyCatRenameV54() {
+  const RENAME = { '甜點': '甜品', '飯店': '酒店' };
+  const nowIso = new Date().toISOString();
+  let changed = false;
+  const list = state.categoryTree && state.categoryTree.dating_daily && Array.isArray(state.categoryTree.dating_daily.expense)
+    ? state.categoryTree.dating_daily.expense
+    : null;
+  if (list) {
+    const seen = new Set();
+    const next = [];
+    list.forEach(c => {
+      if (!c) return;
+      let nm = String(c.name || '');
+      let cid = String(c.id || '');
+      if (RENAME[nm]) { nm = RENAME[nm]; changed = true; }
+      if (RENAME[cid]) { cid = RENAME[cid]; changed = true; }
+      const key = nm;
+      if (seen.has(key)) { changed = true; return; }
+      seen.add(key);
+      next.push({ ...c, id: cid, name: nm });
+    });
+    state.categoryTree.dating_daily.expense = next;
+  }
+  (state.transactions || []).forEach(t => {
+    if (t.sub === 'dating_daily' && t.type === 'expense') {
+      const cat = String(t.category || '');
+      if (RENAME[cat]) {
+        t.category = RENAME[cat];
+        t.updatedAt = nowIso;
+        changed = true;
+      }
+    }
+  });
+  if (changed) {
+    state.categoryUpdatedAt = nowIso;
+  }
+  state.v54CatRename = true;
+  return changed;
+}
+
 function loadState() {
   let raw = null;
   try { raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_KEY); } catch (e) {}
@@ -1544,6 +1589,9 @@ function loadState() {
         state.lastSyncStatus = parsed.lastSyncStatus || '';
         state.lastSyncMsg = parsed.lastSyncMsg || '';
         state.dirty = !!parsed.dirty;
+        state.categoryUpdatedAt = parsed.categoryUpdatedAt || '';
+        state.methodsUpdatedAt = parsed.methodsUpdatedAt || '';
+        state.v54CatRename = !!parsed.v54CatRename;
         state.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
         state.recurringRules = Array.isArray(parsed.recurringRules) ? parsed.recurringRules : [];
         state.lastJsonExportDate = parsed.lastJsonExportDate || '';
@@ -1569,6 +1617,10 @@ function loadState() {
             saveState();
           } else {
             ensurePropertyCategories(state.categoryTree);
+          }
+          if (!state.v54CatRename) {
+            if (migrateDatingDailyCatRenameV54()) saveState();
+            else { state.v54CatRename = true; saveState(); }
           }
           if (ui.sub === 'property_claims') ui.sub = 'property_general';
         } else {
@@ -3324,6 +3376,9 @@ function buildSheetSyncPayload() {
     payload: {
       transactions: state.transactions, trips: state.trips, propertyClaims: state.propertyClaims,
       categoryTree: state.categoryTree, methods: state.methods, shortcuts: state.shortcuts,
+      categoryUpdatedAt: state.categoryUpdatedAt || '',
+      methodsUpdatedAt: state.methodsUpdatedAt || '',
+      v54CatRename: !!state.v54CatRename,
       deletedIds: state.deletedIds || []
     }
   };
@@ -3408,6 +3463,28 @@ async function smartSyncWithSheet(silent = false) {
       state.shortcuts = mergeArraysById(state.shortcuts, remote.shortcuts || [], delSet);
       if (Array.isArray(remote.trips) && remote.trips.length) {
         state.trips = mergeArraysById(state.trips, remote.trips, delSet);
+      }
+      // v5.4: Preserve user-edited categories & payment methods across app updates!
+      if (remote.categoryTree && typeof remote.categoryTree === 'object') {
+        const rCatTs = remote.categoryUpdatedAt || '';
+        const lCatTs = state.categoryUpdatedAt || '';
+        if (!lCatTs || (rCatTs && rCatTs >= lCatTs)) {
+          state.categoryTree = remote.categoryTree;
+          ensurePropertyCategories(state.categoryTree);
+          state.categoryUpdatedAt = rCatTs || new Date().toISOString();
+        }
+      }
+      if (Array.isArray(remote.methods) && remote.methods.length) {
+        const rMethTs = remote.methodsUpdatedAt || '';
+        const lMethTs = state.methodsUpdatedAt || '';
+        if (!lMethTs || (rMethTs && rMethTs >= lMethTs)) {
+          state.methods = remote.methods;
+          state.methodsUpdatedAt = rMethTs || new Date().toISOString();
+        }
+      }
+      // Keep canonical 日常探險戶口 renames (甜點->甜品, 飯店->酒店) even if remote predates v5.4
+      if (!remote.v54CatRename) {
+        migrateDatingDailyCatRenameV54();
       }
       saveState(); renderAll();
     }
@@ -3503,6 +3580,10 @@ function exportJson() {
 // ==================== EVENT WIRING ====================
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
+  // v5.4: Auto-pull latest cloud state on startup so updated app versions never revert user edits
+  if (state.syncUrl) {
+    setTimeout(() => { smartSyncWithSheet(true); }, 600);
+  }
 
   document.querySelectorAll('.acct-pill').forEach(b => b.addEventListener('click', () => {
     ui.account = b.dataset.acct;
