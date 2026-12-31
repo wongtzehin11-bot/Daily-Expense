@@ -329,6 +329,20 @@
 .health-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
 .health-box .hl { font-size: 11px; color: var(--text-muted); }
 .health-box .hv { font-size: 14px; font-weight: 800; margin-top: 2px; }
+  /* Collapsible Settings Accordion (v5.1) */
+  details.settings-collapse { padding: 0; overflow: hidden; }
+  details.settings-collapse > summary.collapse-head {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between;
+    align-items: center; gap: 8px; padding: 14px 16px; user-select: none;
+  }
+  details.settings-collapse > summary.collapse-head::-webkit-details-marker { display: none; }
+  details.settings-collapse > summary.collapse-head:hover { background: rgba(148, 163, 184, 0.05); }
+  .collapse-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .collapse-chev { display: inline-block; transition: transform .18s ease; font-size: 13px; color: var(--accent); }
+  details.settings-collapse[open] .collapse-chev { transform: rotate(180deg); }
+  details.settings-collapse[open] > summary.collapse-head { border-bottom: 1px solid var(--border); }
+  .collapse-body { padding: 14px 16px 16px; }
+  .trip-tag-badge { background: rgba(251,191,36,0.16); color: #fbbf24; }
 .undo-btn { background: var(--accent); color: #0b1120; border: none; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 800; margin-left: 10px; cursor: pointer; }
 .top-item-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 .top-item-row:last-child { border-bottom: none; }
@@ -489,44 +503,56 @@
 
     <!-- ==================== VIEW: SETTINGS ==================== -->
     <section class="view" id="view-settings">
-      <!-- Category Manager (Scoped by Account + Type) -->
-      <div class="card">
-        <div class="card-head">
+      <!-- Category Manager (Scoped by Account + Type, Collapsible) -->
+      <details class="card settings-collapse" id="catMgrCollapse">
+        <summary class="collapse-head">
           <span class="card-title">分類管理（按帳目＋收支種類）</span>
-          <button class="btn btn-sm btn-primary" id="btnAddCat">+ 新增分類</button>
+          <span class="collapse-meta"><span id="catMgrHint">展開編輯</span><span class="collapse-chev">▾</span></span>
+        </summary>
+        <div class="collapse-body">
+          <div class="card-head" style="margin-bottom:10px">
+            <span class="hero-sub">選擇帳目與收支種類以編輯或新增分類</span>
+            <button class="btn btn-sm btn-primary" id="btnAddCat">+ 新增分類</button>
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <select class="select" id="catMgrSub">
+              <option value="personal">個人</option>
+              <option value="dating_daily">拍拖 ・ 日常探險戶口</option>
+              <option value="dating_travel">拍拖 ・ 國際探險戶口</option>
+              <option value="dating_home">拍拖 ・ 家庭戶口</option>
+              <option value="dating_bank">拍拖 ・ 銀行戶口</option>
+              <option value="property_general">物業 ・ 一般戶口</option>
+              <option value="property_bank">物業 ・ 銀行戶口</option>
+            </select>
+          </div>
+          <div class="seg" id="catMgrTypeSeg" style="margin-bottom:10px">
+            <button data-ctype="expense" class="active-exp">支出分類</button>
+            <button data-ctype="income">收入分類</button>
+            <button data-ctype="invest_save">投資/儲蓄分類</button>
+          </div>
+          <div id="catMgrList"></div>
         </div>
-        <div class="field" style="margin-bottom:8px">
-          <select class="select" id="catMgrSub">
-            <option value="personal">個人</option>
-            <option value="dating_daily">拍拖 ・ 日常探險戶口</option>
-            <option value="dating_travel">拍拖 ・ 國際探險戶口</option>
-            <option value="dating_home">拍拖 ・ 家庭戶口</option>
-            <option value="dating_bank">拍拖 ・ 銀行戶口</option>
-            <option value="property_general">物業 ・ 一般戶口</option>
-        <option value="property_bank">物業 ・ 銀行戶口</option>
-          </select>
-        </div>
-        <div class="seg" id="catMgrTypeSeg" style="margin-bottom:10px">
-          <button data-ctype="expense" class="active-exp">支出分類</button>
-          <button data-ctype="income">收入分類</button>
-          <button data-ctype="invest_save">投資/儲蓄分類</button>
-        </div>
-        <div id="catMgrList"></div>
-      </div>
+      </details>
 
-      <!-- Method Manager -->
-      <div class="card">
-        <div class="card-head">
+      <!-- Method Manager (Collapsible) -->
+      <details class="card settings-collapse" id="methodMgrCollapse">
+        <summary class="collapse-head">
           <span class="card-title">方式管理（按收支種類）</span>
-          <button class="btn btn-sm btn-primary" id="btnAddMethod">+ 新增方式</button>
+          <span class="collapse-meta"><span id="methodMgrHint">展開編輯</span><span class="collapse-chev">▾</span></span>
+        </summary>
+        <div class="collapse-body">
+          <div class="card-head" style="margin-bottom:10px">
+            <span class="hero-sub">管理支出／收入／投資儲蓄常用方式</span>
+            <button class="btn btn-sm btn-primary" id="btnAddMethod">+ 新增方式</button>
+          </div>
+          <div class="seg" id="methodMgrTypeSeg" style="margin-bottom:10px">
+            <button data-mtype="expense" class="active-exp">支出方式</button>
+            <button data-mtype="income">收入方式</button>
+            <button data-mtype="invest_save">投資/儲蓄方式</button>
+          </div>
+          <div id="methodMgrList"></div>
         </div>
-        <div class="seg" id="methodMgrTypeSeg" style="margin-bottom:10px">
-          <button data-mtype="expense" class="active-exp">支出方式</button>
-          <button data-mtype="income">收入方式</button>
-          <button data-mtype="invest_save">投資/儲蓄方式</button>
-        </div>
-        <div id="methodMgrList"></div>
-      </div>
+      </details>
 
       <!-- Recurring Monthly Templates (v5.0) -->
       <div class="card">
@@ -644,18 +670,60 @@
     </div>
 
     <div class="field" id="entryPartWrap" style="display:none">
-      <label>利息戶口歸屬部分</label>
+      <label>戶口歸屬部分</label>
       <select class="select" id="entryPart">
-        <option value="A">A 部分（原有物業收支・戶口支付）</option>
-        <option value="B">B 部分（拍拖轉入利息戶口）</option>
+        <option value="A">物業部分（物業收支・戶口支付）</option>
+        <option value="B">拍拖部分（拍拖轉入利息）</option>
       </select>
     </div>
 
-    <div class="field" id="entryLinkWrap" style="display:none">
-      <label style="justify-content:flex-start;gap:8px;cursor:pointer">
-        <input type="checkbox" id="entryLinkInterest" checked>
-        <span>同步列入「物業 &gt; 銀行戶口 (利息)」B 部分</span>
+    <div class="field" id="entryLinkWrap">
+      <label style="justify-content:flex-start;gap:8px;cursor:pointer;padding:8px 10px;border-radius:10px;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.32);color:#c4b5fd">
+        <input type="checkbox" id="entryLinkInterest">
+        <span><b>連環收支</b>：同時自動記錄至另一帳目（同日同金額）</span>
       </label>
+      <div id="entryLinkConfig" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:none">
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:6px">
+            <label style="font-size:11px">目標帳目</label>
+            <select class="select" id="entryLinkTargetSub">
+              <option value="property_bank">物業 ・ 銀行戶口</option>
+              <option value="property_general">物業 ・ 一般戶口</option>
+              <option value="dating_daily">拍拖 ・ 日常探險戶口</option>
+              <option value="dating_travel">拍拖 ・ 國際探險戶口</option>
+              <option value="dating_home">拍拖 ・ 家庭戶口</option>
+              <option value="dating_bank">拍拖 ・ 銀行戶口</option>
+              <option value="personal">個人</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:6px">
+            <label style="font-size:11px">目標種類</label>
+            <select class="select" id="entryLinkTargetType">
+              <option value="income">收入</option>
+              <option value="expense">支出</option>
+              <option value="invest_save">投資/儲蓄</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0">
+            <label style="font-size:11px">目標分類</label>
+            <select class="select" id="entryLinkTargetCat"></select>
+          </div>
+          <div class="field" id="entryLinkTargetPartWrap" style="margin-bottom:0">
+            <label style="font-size:11px">目標歸屬部分</label>
+            <select class="select" id="entryLinkTargetPart">
+              <option value="B">拍拖部分</option>
+              <option value="A">物業部分</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" id="entryTripWrap" style="display:none">
+      <label><span>選擇行程（國際探險）</span> <button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:11px" id="btnQuickAddTripFromEntry">+ 新行程</button></label>
+      <select class="select" id="entryTrip"></select>
     </div>
 
     <div class="field" id="entryHinPayWrap" style="display:none">
@@ -956,8 +1024,8 @@ const DEFAULT_CATEGORY_TREE = {
     invest_save: makeCats(['轉至利息戶口', '投資', '儲蓄', '其他'])
   },
   property_bank: {
-    expense: makeCats(['供樓', '保險', '差餉', '維修/裝修', '其他']),
-    income: makeCats(['租金', '利息', '電費', '其他']),
+    expense: makeCats(['供樓', '保險', '差餉', '維修/裝修', 'Hin Claim', '其他']),
+    income: makeCats(['租金', '利息', '電費', '電費津貼', '其他']),
     invest_save: makeCats(['投資', '儲蓄', '其他'])
   }
 };
@@ -1097,6 +1165,7 @@ let ui = {
   ledgerType: 'all',
   ledgerSub: 'all',
   travelFilter: 'all',        // all | ledger | claims
+  travelTripFilter: 'all',    // all | <tripId>
   propFilter: 'all',          // all | A | B | claims
   anaType: 'expense',
   anaScope: 'current',
@@ -1110,6 +1179,221 @@ let ui = {
   editingTxId: null,
   editingScId: null
 };
+
+const V52_RALPH_IN = [{"row": 279, "date": "2023-08-10", "amount": 268.0, "item": "水務訂金", "incCat": "其他"}, {"row": 280, "date": "2023-07-20", "amount": 480.0, "item": "電費(05/23-06/23)", "incCat": "電費津貼"}, {"row": 281, "date": "2023-05-04", "amount": 2097.0, "item": "電費(02/23-04/23)", "incCat": "電費津貼"}, {"row": 282, "date": "2023-05-04", "amount": 1978.0, "item": "電費(02/23-04/23)", "incCat": "電費津貼"}, {"row": 283, "date": "2023-11-11", "amount": 3018.0, "item": "電費(09/23-10/23)", "incCat": "電費津貼"}, {"row": 284, "date": "2024-01-09", "amount": 2727.0, "item": "電費(11/23-12/23)", "incCat": "電費津貼"}, {"row": 285, "date": "2024-03-08", "amount": 1944.78, "item": "電費(01/24-02/24)", "incCat": "電費津貼"}, {"row": 286, "date": "2024-05-15", "amount": 1935.0, "item": "電費(03/24-04/24)", "incCat": "電費津貼"}, {"row": 287, "date": "2024-07-11", "amount": 3026.3, "item": "電費(05/24-06/24)", "incCat": "電費津貼"}, {"row": 288, "date": "2024-09-23", "amount": 3197.32, "item": "電費(07/24-08/24)", "incCat": "電費津貼"}, {"row": 289, "date": "2024-11-12", "amount": 3618.32, "item": "電費(09/24-10/24)", "incCat": "電費津貼"}, {"row": 290, "date": "2025-01-09", "amount": 2686.32, "item": "電費(11/24-12/24)", "incCat": "電費津貼"}, {"row": 291, "date": "2025-02-28", "amount": 2744.23, "item": "電費(12/24-02/25)", "incCat": "電費津貼"}, {"row": 292, "date": "2025-05-19", "amount": 3227.32, "item": "電費(02/25-04/25)", "incCat": "電費津貼"}, {"row": 293, "date": "2025-07-14", "amount": 3584.47, "item": "電費(05/25-06/25)", "incCat": "電費津貼"}, {"row": 294, "date": "2025-09-10", "amount": 3292.0, "item": "電費(07/25-08/25)", "incCat": "電費津貼"}, {"row": 295, "date": "2025-11-12", "amount": 3324.77, "item": "電費(09/25-10/25)", "incCat": "電費津貼"}, {"row": 296, "date": "2026-01-11", "amount": 2233.34, "item": "電費(11/25-12/25)", "incCat": "電費津貼"}, {"row": 297, "date": "2026-03-08", "amount": 2105.0, "item": "電費(01/26-02/26)", "incCat": "電費津貼"}, {"row": 298, "date": "2026-05-12", "amount": 2901.77, "item": "電費(03/26-04/26)", "incCat": "電費津貼"}, {"row": 299, "date": "2026-07-12", "amount": 2745.08, "item": "電費(05/26-06/26)", "incCat": "電費津貼"}, {"row": 300, "date": "2026-09-14", "amount": 2156.07, "item": "電費(07/26-08/26)", "incCat": "電費津貼"}, {"row": 301, "date": "2026-11-09", "amount": 3322.53, "item": "電費(09/26-10/26)", "incCat": "電費津貼"}];
+const V52_CAT_OVERRIDES = {"df_g_15_out": "甜點", "df_g_31_out": "甜點", "df_g_70_out": "甜點", "df_g_123_out": "飯店", "df_g_135_out": "甜點", "df_g_140_out": "甜點", "df_g_178_out": "飯店", "df_g_206_out": "飯店", "df_g_299_out": "飯店", "df_g_301_out": "甜點", "df_g_334_out": "飯店", "df_g_336_out": "甜點", "df_g_358_out": "影相", "df_g_389_out": "甜點", "df_g_391_out": "飯店", "df_g_395_out": "甜點", "df_g_428_out": "小食", "df_g_429_out": "飲品", "df_g_452_out": "飯店"};
+
+function catPropOut(item) {
+  const s = String(item || '');
+  if (/Term Life|人壽|保險|火險|責任保/i.test(s)) return '保險';
+  if (s.includes('供樓')) return '供樓';
+  if (s.includes('差餉')) return '差餉';
+  if (/裝修|維修|燈|冷氣|長梯|天線/.test(s)) return '維修/裝修';
+  return '其他';
+}
+
+function ensurePropertyCategories(tree) {
+  if (!tree) return;
+  ['property_bank', 'property_general'].forEach(k => {
+    if (!tree[k]) return;
+    const exp = tree[k].expense || [];
+    if (!exp.some(c => c.id === 'Hin Claim')) exp.push({ id: 'Hin Claim', name: 'Hin Claim', color: '#f97316', budget: 0 });
+    const inc = tree[k].income || [];
+    if (!inc.some(c => c.id === '電費津貼')) inc.push({ id: '電費津貼', name: '電費津貼', color: '#22c55e', budget: 0 });
+  });
+}
+
+function migratePropertyAndSheetV52(txs, propClaims) {
+  const existingIds = new Set(txs.map(t => t.id));
+
+  // A. Rename Interest -> 利息, apply sheet category overrides (19 edited dating_daily rows)
+  txs.forEach(t => {
+    if (t.account === 'property' && String(t.note || '').trim().toLowerCase() === 'interest') {
+      t.note = '利息';
+    }
+    if (V52_CAT_OVERRIDES[t.id]) {
+      t.category = V52_CAT_OVERRIDES[t.id];
+    }
+  });
+
+  // B. Include all 119 Ralph Out rows in 物業・一般戶口 (Term Life -> 人壽保險, hinPaid: true)
+  const ralphOuts = (propClaims || []).filter(c => c.person === 'Ralph (我)' && c.kind === 'out');
+  ralphOuts.forEach(c => {
+    const txId = 'pb_rout_' + c.id.replace(/^pc_ralph_out_/, '');
+    if (existingIds.has(txId)) return;
+    const itemText = String(c.item || '').replace(/Term Life/gi, '人壽保險');
+    txs.push({
+      id: txId,
+      account: 'property',
+      sub: 'property_bank',
+      interestPart: 'A',
+      type: 'expense',
+      category: catPropOut(itemText),
+      method: '銀行轉帳',
+      date: normDate(c.date),
+      amount: parseAmt(c.amount),
+      note: itemText,
+      hinPaid: true
+    });
+    existingIds.add(txId);
+  });
+
+  // C. Include all 23 Ralph In rows (U/V/W 279-301) as income (電費津貼 / 其他) + paired Hin Claim expense
+  V52_RALPH_IN.forEach(r => {
+    const inId = 'pb_rin_' + r.row;
+    if (!existingIds.has(inId)) {
+      txs.push({
+        id: inId,
+        account: 'property',
+        sub: 'property_bank',
+        interestPart: 'A',
+        type: 'income',
+        category: r.incCat,
+        method: '轉帳',
+        date: normDate(r.date),
+        amount: parseAmt(r.amount),
+        note: r.item
+      });
+      existingIds.add(inId);
+    }
+    const clmId = 'pb_hclaim_' + r.row;
+    if (!existingIds.has(clmId)) {
+      txs.push({
+        id: clmId,
+        account: 'property',
+        sub: 'property_bank',
+        interestPart: 'A',
+        type: 'expense',
+        category: 'Hin Claim',
+        method: '轉帳',
+        date: normDate(r.date),
+        amount: parseAmt(r.amount),
+        note: 'Hin Claim：' + r.item
+      });
+      existingIds.add(clmId);
+    }
+  });
+
+  // D. Filter out Ralph (我) from memo claims list (now tracked live in 物業・一般戶口 transactions!)
+  const memoClaims = (propClaims || []).filter(c => c.person !== 'Ralph (我)' && c.person !== 'Hin');
+  // Normalize labels: 哥 -> 哥哥, 爸 -> 爸爸, 媽 -> 媽媽
+  memoClaims.forEach(c => {
+    if (c.person === '哥') c.person = '哥哥';
+    if (c.person === '爸') c.person = '爸爸';
+    if (c.person === '媽') c.person = '媽媽';
+  });
+  return memoClaims;
+}
+
+function calcPropertyHinPending() {
+  const propTxs = state.transactions.filter(t => t.account === 'property' && t.interestPart !== 'B');
+  const hinOut = propTxs.filter(t => t.type === 'expense' && t.hinPaid).reduce((s, t) => s + parseAmt(t.amount), 0);
+  const hinClaim = propTxs.filter(t => t.type === 'expense' && t.category === 'Hin Claim').reduce((s, t) => s + parseAmt(t.amount), 0);
+  return { hinOut, hinClaim, remaining: hinOut - hinClaim };
+}
+
+function shortTripName(name) {
+  return String(name || '').split(' ')[0].replace(/\(.*?\)/g, '').trim() || '旅遊行程';
+}
+
+function expandTravelSettlements(txs, tripsSource) {
+  const trips = tripsSource || [];
+  const tTokyo = trips.find(t => t.id === 'trip_2' || String(t.name || '').includes('東京'));
+  const tFukuoka = trips.find(t => t.id === 'trip_3' || String(t.name || '').includes('福岡'));
+  const tTaipei = trips.find(t => t.id === 'trip_4' || String(t.name || '').includes('台北'));
+
+  const toAdd = [];
+  const toRemoveIds = new Set();
+
+  txs.forEach(tx => {
+    if (tx.sub !== 'dating_travel' || tx.type !== 'expense') return;
+    const note = String(tx.note || '');
+    // Tokyo settlement (14,335.00 -> 11 exact itemized expenses)
+    if (tx.id === 'df_g_212_tr' || (note.includes('東京之旅') && note.includes('結算') && Math.abs(parseAmt(tx.amount) - 14335) < 0.01)) {
+      if (tTokyo && Array.isArray(tTokyo.items) && tTokyo.items.length) {
+        toRemoveIds.add(tx.id);
+        tTokyo.items.forEach((it, idx) => {
+          toAdd.push({
+            id: 'tx_trv_seed_' + (it.id || ('tky_' + idx)),
+            account: 'dating',
+            sub: 'dating_travel',
+            type: 'expense',
+            tripId: tTokyo.id,
+            tripName: tTokyo.name,
+            category: /富士回遊|高速巴士|巴士|由布院之森|JR|Skyliner|租車|新幹線|地鐵|電車|車/.test(it.description || '') ? '交通' : mapCat('dating_travel', 'expense', it.description, it.description),
+            method: tx.method || '銀行轉帳',
+            date: normDate(it.date || tx.date),
+            amount: parseAmt(it.amount),
+            note: it.description || '旅遊支出',
+            payMode: '戶口支付'
+          });
+        });
+      }
+      return;
+    }
+    // Fukuoka Hin settlement (6,048.00 -> 5 exact itemized expenses excluding 機票 6030 and JR Pass 1442)
+    if (tx.id === 'df_g_318_tr' || (note.includes('福岡之旅') && note.includes('Hin結算') && Math.abs(parseAmt(tx.amount) - 6048) < 0.01)) {
+      if (tFukuoka && Array.isArray(tFukuoka.items) && tFukuoka.items.length) {
+        const hinItems = tFukuoka.items.filter(it => {
+          const d = String(it.description || '');
+          return !(d === '機票' && Math.abs(parseAmt(it.amount) - 6030) < 0.01) &&
+                 !(d.includes('JR Pass') && Math.abs(parseAmt(it.amount) - 1442) < 0.01);
+        });
+        const sumHin = hinItems.reduce((s, it) => s + parseAmt(it.amount), 0);
+        if (Math.abs(sumHin - 6048) < 0.01) {
+          toRemoveIds.add(tx.id);
+          hinItems.forEach((it, idx) => {
+            toAdd.push({
+              id: 'tx_trv_seed_' + (it.id || ('fuk_' + idx)),
+              account: 'dating',
+              sub: 'dating_travel',
+              type: 'expense',
+              tripId: tFukuoka.id,
+              tripName: tFukuoka.name,
+              category: /富士回遊|高速巴士|巴士|由布院之森|JR|Skyliner|租車|新幹線|地鐵|電車|車/.test(it.description || '') ? '交通' : mapCat('dating_travel', 'expense', it.description, it.description),
+              method: tx.method || '銀行轉帳',
+              date: normDate(it.date || tx.date),
+              amount: parseAmt(it.amount),
+              note: it.description || '旅遊支出',
+              payMode: '戶口支付'
+            });
+          });
+        }
+      }
+      return;
+    }
+    // Tag existing Fukuoka & Taipei itemized rows with tripId & proper category
+    if (tx.id === 'df_g_237_tr' || (note.includes('福岡之旅') && note.includes('機票'))) {
+      if (tFukuoka) { tx.tripId = tFukuoka.id; tx.tripName = tFukuoka.name; }
+      tx.category = '機票';
+      if (!tx.payMode) tx.payMode = '戶口支付';
+    } else if (tx.id === 'df_g_257_tr' || (note.includes('福岡之旅') && note.includes('JR Pass'))) {
+      if (tFukuoka) { tx.tripId = tFukuoka.id; tx.tripName = tFukuoka.name; }
+      tx.category = '交通';
+      if (!tx.payMode) tx.payMode = '戶口支付';
+    } else if (tx.id === 'df_g_436_tr' || (note.includes('台北之旅') && note.includes('機票'))) {
+      if (tTaipei) { tx.tripId = tTaipei.id; tx.tripName = tTaipei.name; }
+      tx.category = '機票';
+      if (!tx.payMode) tx.payMode = '戶口支付';
+    } else if (tx.id === 'df_g_437_tr' || (note.includes('台北之旅') && note.includes('酒店'))) {
+      if (tTaipei) { tx.tripId = tTaipei.id; tx.tripName = tTaipei.name; }
+      tx.category = '酒店';
+      if (!tx.payMode) tx.payMode = '戶口支付';
+    }
+  });
+
+  if (toRemoveIds.size > 0) {
+    for (let i = txs.length - 1; i >= 0; i--) {
+      if (toRemoveIds.has(txs[i].id)) txs.splice(i, 1);
+    }
+    const existingIds = new Set(txs.map(t => t.id));
+    toAdd.forEach(item => {
+      if (!existingIds.has(item.id)) txs.push(item);
+    });
+    return true;
+  }
+  return false;
+}
 
 function buildSeedData() {
   const txs = [];
@@ -1130,6 +1414,9 @@ function buildSeedData() {
       note: (r.note || r.category || '').trim()
     });
   });
+
+  // 1b. Expand lump-sum travel settlement rows into itemized trip expenses (preserves exact balance HK$2,935.69!)
+  expandTravelSettlements(txs, DATING_SEED.trips || []);
 
   // 2. Dating Bank (169 rows — reclassify the 5 轉至利息戶口 rows as 投資/儲蓄 to avoid double-counting -> exact HK$2,205.41!)
   (DATING_SEED.bank || []).forEach(r => {
@@ -1183,7 +1470,8 @@ function buildSeedData() {
   });
 
   const trips = JSON.parse(JSON.stringify(DATING_SEED.trips || []));
-  const propClaims = JSON.parse(JSON.stringify(PROP_SEED.propertyClaims || []));
+  const rawPropClaims = JSON.parse(JSON.stringify(PROP_SEED.propertyClaims || []));
+  const propClaims = migratePropertyAndSheetV52(txs, rawPropClaims);
   return { txs, trips, propClaims };
 }
 
@@ -1236,6 +1524,21 @@ function loadState() {
           state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
           state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
           state.propertyClaims = Array.isArray(parsed.propertyClaims) ? parsed.propertyClaims : [];
+          if (!parsed.v51TravelItemized) {
+            expandTravelSettlements(state.transactions, state.trips.length ? state.trips : (DATING_SEED.trips || []));
+            state.v51TravelItemized = true;
+            saveState();
+          }
+          if (!parsed.v52PropertyReorg) {
+            ensurePropertyCategories(state.categoryTree);
+            const rawClaims = state.propertyClaims.length ? state.propertyClaims : JSON.parse(JSON.stringify(PROP_SEED.propertyClaims || []));
+            state.propertyClaims = migratePropertyAndSheetV52(state.transactions, rawClaims);
+            state.v52PropertyReorg = true;
+            saveState();
+          } else {
+            ensurePropertyCategories(state.categoryTree);
+          }
+          if (ui.sub === 'property_claims') ui.sub = 'property_general';
         } else {
           // Preserve user's REAL personal records + syncUrl + shortcuts, cleanly upgrade everything else to v4!
           const oldTxs = Array.isArray(parsed.transactions) ? parsed.transactions : (Array.isArray(parsed.expenses) ? parsed.expenses : []);
@@ -1346,8 +1649,7 @@ function getSubOptions(acct) {
   ];
   return [
     { id: 'property_general', label: '一般戶口' },
-    { id: 'property_bank', label: '銀行戶口' },
-    { id: 'property_claims', label: '多人待支管理' }
+    { id: 'property_bank', label: '銀行戶口' }
   ];
 }
 
@@ -1426,7 +1728,12 @@ function renderSyncBadge() {
 function txRowHtml(tx, showDelete = true) {
   const tm = TYPE_META[tx.type] || TYPE_META.expense;
   const cat = getCatObj(tx.sub, tx.type, tx.category);
-  const badgeTxt = tx.hinPaid ? 'Hin支付・已入待支' : (tx.interestPart ? (tx.interestPart === 'A' ? '戶口支付 (A部分)' : '拍拖轉入 (B部分)') : (tx.sub === 'property_bank' || tx.sub === 'property_general' ? '戶口支付' : ''));
+  const tripLabel = (tx.sub === 'dating_travel' && tx.tripId) ? shortTripName((state.trips.find(tr => tr.id === tx.tripId) || {}).name || tx.tripName) : '';
+  const isPropGenView = ui.sub === 'property_general';
+  let badgeTxt = '';
+  if (tx.hinPaid) badgeTxt = 'Hin支付，已入待支';
+  else if (tx.linkedTxId || tx.linkedPropId || tx.linkedDatingId) badgeTxt = '連環收支';
+  else if (!isPropGenView && tx.interestPart) badgeTxt = (tx.interestPart === 'A' ? '物業部分' : '拍拖部分');
   return `
     <div class="tx-row">
       <div class="tx-icon" style="background:${cat.color}22;color:${cat.color}">${esc((cat.name || '?').slice(0,1))}</div>
@@ -1436,6 +1743,7 @@ function txRowHtml(tx, showDelete = true) {
           <span class="tx-badge" style="background:${tm.soft};color:${tm.color}">${tm.label}</span>
           <span>${esc(cat.name)}</span>
           <span>・${esc(tx.method || '')}</span>
+          ${tripLabel ? `<span class="tx-badge trip-tag-badge">${esc(tripLabel)}</span>` : ''}
           ${badgeTxt ? `<span class="tx-badge" style="background:var(--accent-soft);color:var(--accent)">${esc(badgeTxt)}</span>` : ''}
           <span>・${esc(tx.date)}</span>
         </div>
@@ -1462,7 +1770,7 @@ function bindTxDelete(container) {
       const tx = state.transactions.find(t => t.id === btn.dataset.dupTx);
       if (!tx) return;
       const acct = (tx.sub === 'property_bank' && tx.interestPart === 'A' && ui.sub === 'property_general') ? 'property_general' : tx.sub;
-      openEntryModal({ account: acct, type: tx.type, category: tx.category, method: tx.method, amount: tx.amount, note: tx.note, date: getTodayStr(), hinPaid: !!tx.hinPaid, interestPart: tx.interestPart });
+      openEntryModal({ account: acct, type: tx.type, category: tx.category, method: tx.method, amount: tx.amount, note: tx.note, date: getTodayStr(), hinPaid: !!tx.hinPaid, interestPart: tx.interestPart, tripId: tx.tripId });
       toast('已複製項目，確認後按儲存即可');
     });
   });
@@ -1485,7 +1793,7 @@ function bindTxDelete(container) {
       const snapClaims = JSON.parse(JSON.stringify(state.propertyClaims));
       const snapTrips = JSON.parse(JSON.stringify(state.trips));
       const snapDel = JSON.parse(JSON.stringify(state.deletedIds || []));
-      const removeIds = [id, target.linkedPropId, target.linkedDatingId].filter(Boolean);
+      const removeIds = [id, target.linkedTxId, target.linkedPropId, target.linkedDatingId].filter(Boolean);
       state.deletedIds = Array.from(new Set([...(state.deletedIds || []), ...removeIds]));
       state.transactions = state.transactions.filter(t => !removeIds.includes(t.id));
       state.dirty = true;
@@ -1495,8 +1803,10 @@ function bindTxDelete(container) {
         if (idx >= 0) {
           const removed = tr.items.splice(idx, 1)[0];
           tr.total = Math.max(0, parseAmt(tr.total) - parseAmt(removed.amount));
-          tr.claimTotal = Math.max(0, parseAmt(tr.claimTotal) - parseAmt(removed.amount));
-          tr.remaining = Math.max(0, parseAmt(tr.remaining) - parseAmt(removed.amount));
+          if (removed.payMode !== '戶口支付') {
+            tr.claimTotal = Math.max(0, parseAmt(tr.claimTotal) - parseAmt(removed.amount));
+            tr.remaining = Math.max(0, parseAmt(tr.remaining) - parseAmt(removed.amount));
+          }
         }
       });
       saveState();
@@ -1546,20 +1856,88 @@ function renderOverview() {
     const pOut = propOnly.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
     const pInv = propOnly.filter(t => t.type === 'invest_save').reduce((s, t) => s + t.amount, 0);
     const pBal = pIn - pOut - pInv;
-    const pMonthExp = propOnly.filter(t => t.type === 'expense' && getMonthStr(t.date) === thisMonth).reduce((s, t) => s + t.amount, 0);
+    const hinStats = calcPropertyHinPending();
     hero.innerHTML = `
       <div class="card card-hero">
-        <div class="hero-label">物業 ・ 一般戶口結餘（只含物業收支，不含拍拖資料）</div>
+        <div class="hero-label">物業 ・ 一般戶口結餘（已包含所有物業收支、Ralph Out 待支與 Hin Claim）</div>
         <div class="hero-amt ${pBal >= 0 ? 'pos' : 'neg'}">${fmtHK(pBal)}</div>
         <div class="kpi-row">
           <div class="kpi-box"><div class="lbl">總收入</div><div class="val c-inc">${fmtHK(pIn)}</div></div>
           <div class="kpi-box"><div class="lbl">總支出</div><div class="val c-exp">${fmtHK(pOut)}</div></div>
-          <div class="kpi-box"><div class="lbl">${thisMonth} 支出</div><div class="val c-exp">${fmtHK(pMonthExp)}</div></div>
+          <div class="kpi-box" style="border-color:rgba(251,191,36,0.4)"><div class="lbl">Hin 待支合計</div><div class="val c-warn">${fmtHK(hinStats.remaining)}</div></div>
         </div>
+        <div class="hero-sub" style="margin-top:8px">Hin 墊支總額 <b>${fmtHK(hinStats.hinOut)}</b> － 已 Claim（Hin Claim 分類）<b class="c-inc">${fmtHK(hinStats.hinClaim)}</b> ＝ 餘下待支 <b class="c-warn">${fmtHK(hinStats.remaining)}</b></div>
       </div>`;
+
+    // Family/Other Memo Claims (NOT included in 物業一般戶口收支!)
+    const byPerson = {};
+    ['哥哥', '爸爸', '媽媽'].forEach(p => { byPerson[p] = { out: 0, in: 0, items: [] }; });
+    (state.propertyClaims || []).forEach(c => {
+      const p = c.person || '其他';
+      if (!byPerson[p]) byPerson[p] = { out: 0, in: 0, items: [] };
+      if (c.kind === 'in') byPerson[p].in += parseAmt(c.amount);
+      else byPerson[p].out += parseAmt(c.amount);
+      byPerson[p].items.push(c);
+    });
+    const memoPeople = Object.keys(byPerson);
+    const totalMemoRem = memoPeople.reduce((s, p) => s + (byPerson[p].out - byPerson[p].in), 0);
+    special.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="card-title">其他待支備註（哥哥／爸爸／媽媽・不計入一般戶口收支）</span>
+            <div class="hero-sub">總餘下待支：<b class="c-warn">${fmtHK(totalMemoRem)}</b></div>
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnQuickMemoClaim">+ 新增／Claim</button>
+        </div>
+        <div class="person-grid">
+          ${memoPeople.map(p => {
+            const st = byPerson[p];
+            const rem = st.out - st.in;
+            return `
+              <button class="person-card ${ui.propClaimPerson === p ? 'active' : ''}" data-pmemo="${esc(p)}">
+                <div class="p-name">${esc(p)}待支</div>
+                <div class="p-amt" style="color:${rem > 0 ? 'var(--warn)' : 'var(--income)'}">${rem > 0 ? fmtHK(rem) : '已清 ✓'}</div>
+                <div class="p-sub">總 ${fmtHK(st.out)}・已Claim ${fmtHK(st.in)}</div>
+              </button>`;
+          }).join('')}
+        </div>
+        ${ui.propClaimPerson !== 'all' && byPerson[ui.propClaimPerson] ? `
+          <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
+            <div class="card-head" style="margin-bottom:6px">
+              <span class="hero-sub"><b>${esc(ui.propClaimPerson)}待支明細</b>（${byPerson[ui.propClaimPerson].items.length} 筆）</span>
+              <button class="btn btn-sm" id="btnCloseMemoDetail">收起</button>
+            </div>
+            <div class="tx-list">
+              ${byPerson[ui.propClaimPerson].items.sort((a,b) => (b.date||'').localeCompare(a.date||'')).map(c => `
+                <div class="tx-row">
+                  <div class="tx-body">
+                    <div class="tx-title">${esc(c.item || '待支項目')}</div>
+                    <div class="tx-sub"><span class="tx-badge" style="background:${c.kind==='in'?'var(--income-soft)':'var(--warn-soft)'};color:${c.kind==='in'?'var(--income)':'var(--warn)'}">${c.kind==='in'?'已 Claim':'待支'}</span>・${esc(c.date)}</div>
+                  </div>
+                  <div class="tx-amt" style="color:${c.kind==='in'?'var(--income)':'var(--warn)'}">${c.kind==='in'?'-':''}${fmtHK(c.amount)}</div>
+                  <button class="tx-del" data-del-pc="${esc(c.id)}" title="刪除">✕</button>
+                </div>`).join('') || `<div class="empty">暫無記錄</div>`}
+            </div>
+          </div>` : ''}
+      </div>`;
+    document.getElementById('btnQuickMemoClaim').addEventListener('click', () => openPropClaimModal(ui.propClaimPerson !== 'all' ? ui.propClaimPerson : '哥哥'));
+    special.querySelectorAll('[data-pmemo]').forEach(b => b.addEventListener('click', () => {
+      ui.propClaimPerson = ui.propClaimPerson === b.dataset.pmemo ? 'all' : b.dataset.pmemo;
+      renderOverview();
+    }));
+    const closeMemoBtn = document.getElementById('btnCloseMemoDetail');
+    if (closeMemoBtn) closeMemoBtn.addEventListener('click', () => { ui.propClaimPerson = 'all'; renderOverview(); });
+    special.querySelectorAll('[data-del-pc]').forEach(b => b.addEventListener('click', () => {
+      if (!confirm('確定刪除此筆待支備註記錄？')) return;
+      state.propertyClaims = state.propertyClaims.filter(c => c.id !== b.dataset.delPc);
+      state.dirty = true; saveState(); renderOverview(); toast('已刪除待支備註');
+      if (state.syncUrl) pushToSheet(true);
+    }));
+
     recentTitle.textContent = '物業一般戶口最近記錄';
     const sorted = [...propOnly].sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id)));
-    recentList.innerHTML = sorted.slice(0, 10).map(t => txRowHtml(t)).join('') || `<div class="empty">暫時未有記錄</div>`;
+    recentList.innerHTML = sorted.slice(0, 15).map(t => txRowHtml(t)).join('') || `<div class="empty">暫時未有記錄</div>`;
     bindTxDelete(recentList);
     // Budget list for property_general
     const budgetCats = getCatList('property_general', 'expense').filter(c => Number(c.budget) > 0);
@@ -1771,19 +2149,31 @@ function renderTravelCombinedView(hero, special) {
   }
 
   if (ui.travelFilter === 'all' || ui.travelFilter === 'ledger') {
-    const sorted = [...travelTxs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const tripFilterList = state.trips.filter(t => t.id !== 'trip_daily_hin');
+    const tripChipsHtml = `<div class="chips" style="margin-bottom:8px">` +
+      `<button class="chip ${ui.travelTripFilter==='all'?'active':''}" data-ttf="all">全部行程＋收入</button>` +
+      tripFilterList.map(t => `<button class="chip ${ui.travelTripFilter===t.id?'active':''}" data-ttf="${esc(t.id)}">${esc(shortTripName(t.name))}</button>`).join('') +
+      `</div>`;
+    const filteredTravelTxs = ui.travelTripFilter === 'all'
+      ? travelTxs
+      : travelTxs.filter(t => t.tripId === ui.travelTripFilter);
+    const sorted = [...filteredTravelTxs].sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id)));
+    const fSum = sorted.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
     bodyHtml += `
       <div class="card">
         <div class="card-head">
           <span class="card-title">國際探險戶口收支明細（${sorted.length} 筆）</span>
+          <span class="hero-sub">${ui.travelTripFilter==='all' ? '已展開各旅程明細' : '淨額 ' + fmtHK(fSum)}</span>
         </div>
-        <div class="tx-list">${sorted.map(t => txRowHtml(t)).join('') || `<div class="empty">暫無國際探險戶口收支</div>`}</div>
+        ${tripChipsHtml}
+        <div class="tx-list">${sorted.map(t => txRowHtml(t)).join('') || `<div class="empty">暫無符合行程嘅記錄</div>`}</div>
       </div>`;
   }
 
   special.innerHTML = bodyHtml;
   document.getElementById('btnAddTrip').addEventListener('click', () => openTripModal('new'));
   special.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => { ui.travelFilter = b.dataset.tf; renderOverview(); }));
+  special.querySelectorAll('[data-ttf]').forEach(b => b.addEventListener('click', () => { ui.travelTripFilter = b.dataset.ttf; renderOverview(); }));
   special.querySelectorAll('[data-add-ti]').forEach(b => b.addEventListener('click', () => openTripModal('item', b.dataset.addTi)));
   special.querySelectorAll('[data-claim-trip]').forEach(b => b.addEventListener('click', () => openTripModal('claim', b.dataset.claimTrip)));
   bindTxDelete(special);
@@ -1799,8 +2189,9 @@ function renderPropertyCombinedView(hero, special) {
   const totalAB = balA + balB;
   const pctA = totalAB > 0 ? Math.max(0, Math.min(100, (balA / totalAB) * 100)) : 50;
 
-  // Multi-person pending summary
-  const byPerson = {};
+  // Multi-person pending summary (live Hin pending + family memo claims)
+  const hinStats = calcPropertyHinPending();
+  const byPerson = { 'Hin (我)': { out: hinStats.hinOut, in: hinStats.hinClaim, count: 0 } };
   state.propertyClaims.forEach(c => {
     const p = c.person || '其他';
     if (!byPerson[p]) byPerson[p] = { out: 0, in: 0, count: 0 };
@@ -1814,17 +2205,17 @@ function renderPropertyCombinedView(hero, special) {
   hero.innerHTML = `
     <div class="card card-hero">
       <div class="card-head" style="margin-bottom:4px">
-        <span class="hero-label">物業 ・ 銀行戶口（「物業・一般戶口」A ＋ 拍拖轉入 B，對齊銀行 App）</span>
-        <button class="btn btn-sm btn-primary" id="btnQuickPropClaim">+ 新增待支</button>
+        <span class="hero-label">物業 ・ 銀行戶口（物業部分 ＋ 拍拖部分，對齊銀行 App）</span>
+        <button class="btn btn-sm btn-primary" id="btnQuickPropClaim">+ 新增待支備註</button>
       </div>
       <div class="hero-amt c-acc">${fmtHK(totalAB)}</div>
       <div class="kpi-row-2">
         <div class="kpi-box" style="border-color:rgba(56,189,248,0.35)">
-          <div class="lbl"><span class="acct-dot" style="background:#38bdf8"></span>A 部分（原有物業收支）</div>
+          <div class="lbl"><span class="acct-dot" style="background:#38bdf8"></span>物業部分（一般戶口收支）</div>
           <div class="val c-acc">${fmtHK(balA)}</div>
         </div>
         <div class="kpi-box" style="border-color:rgba(167,139,250,0.35)">
-          <div class="lbl"><span class="acct-dot" style="background:#a78bfa"></span>B 部分（拍拖轉入＋利息）</div>
+          <div class="lbl"><span class="acct-dot" style="background:#a78bfa"></span>拍拖部分（轉入＋利息）</div>
           <div class="val c-inv">${fmtHK(balB)}</div>
         </div>
       </div>
@@ -1833,7 +2224,7 @@ function renderPropertyCombinedView(hero, special) {
         <div class="ratio-b" style="width:${(100-pctA).toFixed(1)}%"></div>
       </div>
       <div class="ratio-legend">
-        <span>A 佔 ${pctA.toFixed(1)}%</span>
+        <span>物業部分佔 ${pctA.toFixed(1)}%</span>
         <span>餘下待支總計：<b class="c-warn">${fmtHK(totalPending)}</b></span>
       </div>
       <div class="person-grid">
@@ -1853,8 +2244,8 @@ function renderPropertyCombinedView(hero, special) {
   let html = `
     <div class="chips">
       <button class="chip ${ui.propFilter==='all'?'active':''}" data-pf="all">全部（收支＋待支）</button>
-      <button class="chip ${ui.propFilter==='A'?'active':''}" data-pf="A">戶口支付 (A部分)</button>
-      <button class="chip ${ui.propFilter==='B'?'active':''}" data-pf="B">拍拖轉入 (B部分)</button>
+      <button class="chip ${ui.propFilter==='A'?'active':''}" data-pf="A">物業部分</button>
+      <button class="chip ${ui.propFilter==='B'?'active':''}" data-pf="B">拍拖部分</button>
       <button class="chip ${ui.propFilter==='claims'?'active':''}" data-pf="claims">只看待支明細</button>
     </div>`;
 
@@ -1944,7 +2335,7 @@ function renderNwStrip() {
     { acct: 'dating', sub: 'dating_home', lbl: '家庭戶口', val: calc('dating', 'dating_home'), color: '#34d399' },
     { acct: 'dating', sub: 'dating_bank', lbl: '拍拖銀行', val: calc('dating', 'dating_bank'), color: '#a78bfa' },
     { acct: 'property', sub: 'property_general', lbl: '物業一般', val: calc('property', 'property_bank', 'A'), color: '#38bdf8' },
-    { acct: 'property', sub: 'property_bank', lbl: '物業銀行(A+B)', val: calc('property', 'property_bank'), color: '#a78bfa' }
+    { acct: 'property', sub: 'property_bank', lbl: '物業銀行總計', val: calc('property', 'property_bank'), color: '#a78bfa' }
   ];
   el.innerHTML = tiles.map(ti => `
     <button class="nw-tile ${ui.sub === ti.sub ? 'active' : ''}" data-nw-acct="${ti.acct}" data-nw-sub="${ti.sub}">
@@ -2052,8 +2443,11 @@ function renderLedger() {
 
   const sc = document.getElementById('ledgerSubChips');
   if (ui.sub === 'property_bank') {
-    sc.innerHTML = [{ id:'all', lbl:'全部 (A+B)' }, { id:'A', lbl:'只看 A 部分 (物業)' }, { id:'B', lbl:'只看 B 部分 (拍拖)' }]
+    sc.innerHTML = [{ id:'all', lbl:'全部（物業＋拍拖）' }, { id:'A', lbl:'物業部分' }, { id:'B', lbl:'拍拖部分' }]
       .map(o => `<button class="chip ${ui.ledgerSub===o.id?'active':''}" data-lsub="${o.id}">${o.lbl}</button>`).join('');
+  } else if (ui.sub === 'dating_travel') {
+    const tripOpts = [{ id:'all', lbl:'全部行程' }, ...state.trips.filter(t => t.id !== 'trip_daily_hin').map(t => ({ id: t.id, lbl: shortTripName(t.name) }))];
+    sc.innerHTML = tripOpts.map(o => `<button class="chip ${ui.ledgerSub===o.id?'active':''}" data-lsub="${esc(o.id)}">${esc(o.lbl)}</button>`).join('');
   } else { sc.innerHTML = ''; }
   sc.querySelectorAll('[data-lsub]').forEach(b => b.addEventListener('click', () => { ui.ledgerSub = b.dataset.lsub; renderLedger(); }));
 
@@ -2068,6 +2462,7 @@ function renderLedger() {
     if (ui.ledgerType === 'hin_only') { if (!t.hinPaid) return false; }
     else if (ui.ledgerType !== 'all' && t.type !== ui.ledgerType) return false;
     if (ui.sub === 'property_bank' && ui.ledgerSub !== 'all' && (t.interestPart || 'A') !== ui.ledgerSub) return false;
+    if (ui.sub === 'dating_travel' && ui.ledgerSub !== 'all' && t.tripId !== ui.ledgerSub) return false;
     if (q) {
       const cat = getCatObj(t.sub, t.type, t.category);
       if (!`${t.note} ${cat.name} ${t.method} ${t.date}`.toLowerCase().includes(q)) return false;
@@ -2259,6 +2654,8 @@ function renderSettings() {
     b.className = ui.catMgrType === ct ? (ct==='expense'?'active-exp':ct==='income'?'active-inc':'active-inv') : '';
   });
   const cats = getCatList(ui.catMgrSub, ui.catMgrType);
+  const catHint = document.getElementById('catMgrHint');
+  if (catHint) catHint.textContent = `${cats.length} 項・點擊展開`;
   const cl = document.getElementById('catMgrList');
   cl.innerHTML = cats.map(c => `
     <div class="mgr-row">
@@ -2283,6 +2680,8 @@ function renderSettings() {
     b.className = ui.methodMgrType === mt ? (mt==='expense'?'active-exp':mt==='income'?'active-inc':'active-inv') : '';
   });
   const methods = state.methods[ui.methodMgrType] || [];
+  const mHint = document.getElementById('methodMgrHint');
+  if (mHint) mHint.textContent = `${methods.length} 項・點擊展開`;
   const ml = document.getElementById('methodMgrList');
   ml.innerHTML = methods.map((m, idx) => `
     <div class="mgr-row">
@@ -2364,7 +2763,7 @@ function openEntryModal(preset = {}) {
   document.getElementById('entryNote').value = preset.note || '';
   if (preset.interestPart) document.getElementById('entryPart').value = preset.interestPart;
 
-  syncEntrySelectors(preset.category, preset.method);
+  syncEntrySelectors(preset.category, preset.method, preset.tripId);
   document.getElementById('entryModal').classList.add('open');
   setTimeout(() => document.getElementById('entryAmount').focus(), 120);
 }
@@ -2386,13 +2785,20 @@ function openEditTxModal(tx) {
   document.getElementById('entryNote').value = tx.note || '';
   if (tx.interestPart) document.getElementById('entryPart').value = tx.interestPart;
   document.getElementById('entryHinPay').checked = !!tx.hinPaid;
-  document.getElementById('entryLinkInterest').checked = !!tx.linkedPropId;
-  syncEntrySelectors(tx.category, tx.method);
+  const linkedTx = tx.linkedPropId ? state.transactions.find(t => t.id === tx.linkedPropId) : (tx.linkedTxId ? state.transactions.find(t => t.id === tx.linkedTxId) : null);
+  document.getElementById('entryLinkInterest').checked = !!linkedTx;
+  if (linkedTx) {
+    document.getElementById('entryLinkTargetSub').value = linkedTx.sub || 'property_bank';
+    document.getElementById('entryLinkTargetType').value = linkedTx.type || 'income';
+    document.getElementById('entryLinkTargetPart').value = linkedTx.interestPart || 'B';
+    syncLinkTargetSelectors(linkedTx.category);
+  }
+  syncEntrySelectors(tx.category, tx.method, tx.tripId);
   document.getElementById('entryModal').classList.add('open');
   setTimeout(() => document.getElementById('entryAmount').focus(), 120);
 }
 
-function syncEntrySelectors(selCat, selMethod) {
+function syncEntrySelectors(selCat, selMethod, selTripId) {
   const sub = document.getElementById('entryAccount').value;
   document.querySelectorAll('#entryTypeSeg button').forEach(b => {
     const et = b.dataset.etype;
@@ -2410,8 +2816,49 @@ function syncEntrySelectors(selCat, selMethod) {
   if (selMethod && methods.includes(selMethod)) mSel.value = selMethod;
 
   document.getElementById('entryPartWrap').style.display = sub === 'property_bank' ? '' : 'none';
-  document.getElementById('entryLinkWrap').style.display = (sub === 'dating_bank' && currentEntryType === 'invest_save') ? '' : 'none';
+  const linkChk = document.getElementById('entryLinkInterest');
+  const linkCfg = document.getElementById('entryLinkConfig');
+  document.getElementById('entryLinkWrap').style.display = '';
+  // Smart default: auto-suggest linking 拍拖・銀行戶口 轉至利息戶口 -> 物業・銀行戶口 拍拖部分 收入!
+  const selCatNow = catSel.value;
+  if (!ui.editingTxId && sub === 'dating_bank' && (selCatNow === '轉至利息戶口' || currentEntryType === 'invest_save')) {
+    linkChk.checked = true;
+    document.getElementById('entryLinkTargetSub').value = 'property_bank';
+    document.getElementById('entryLinkTargetType').value = 'income';
+    document.getElementById('entryLinkTargetPart').value = 'B';
+  }
+  if (linkCfg) linkCfg.style.display = linkChk.checked ? '' : 'none';
+  syncLinkTargetSelectors();
   document.getElementById('entryHinPayWrap').style.display = (currentEntryType === 'expense' && (sub === 'dating_daily' || sub === 'dating_travel' || sub === 'property_general')) ? '' : 'none';
+  const tripWrap = document.getElementById('entryTripWrap');
+  if (tripWrap) {
+    const showTrip = (sub === 'dating_travel' && currentEntryType === 'expense');
+    tripWrap.style.display = showTrip ? '' : 'none';
+    if (showTrip) {
+      const tripSel = document.getElementById('entryTrip');
+      const prevVal = selTripId !== undefined ? selTripId : tripSel.value;
+      const availTrips = (state.trips || []).filter(t => t.id !== 'trip_daily_hin');
+      tripSel.innerHTML = `<option value="">未指定行程（一般國際探險支出）</option>` +
+        availTrips.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+      if (prevVal && availTrips.some(t => t.id === prevVal)) tripSel.value = prevVal;
+      else if (availTrips.length && selTripId === undefined && !ui.editingTxId) tripSel.value = availTrips[availTrips.length - 1].id;
+    }
+  }
+}
+
+function syncLinkTargetSelectors(selCat) {
+  const tSubEl = document.getElementById('entryLinkTargetSub');
+  const tTypeEl = document.getElementById('entryLinkTargetType');
+  const tCatEl = document.getElementById('entryLinkTargetCat');
+  const tPartWrap = document.getElementById('entryLinkTargetPartWrap');
+  if (!tSubEl || !tTypeEl || !tCatEl) return;
+  const tSub = tSubEl.value;
+  const tType = tTypeEl.value;
+  const cats = getCatList(tSub, tType);
+  const prev = selCat || tCatEl.value;
+  tCatEl.innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  if (prev && cats.some(c => c.id === prev)) tCatEl.value = prev;
+  if (tPartWrap) tPartWrap.style.display = (tSub === 'property_bank') ? '' : 'none';
 }
 
 function evalAmountExpr(raw) {
@@ -2448,6 +2895,8 @@ function saveEntry() {
   const method = document.getElementById('entryMethod').value;
   const note = document.getElementById('entryNote').value.trim();
   const hinPaid = (currentEntryType === 'expense' && (sub === 'dating_daily' || sub === 'dating_travel' || sub === 'property_general') && document.getElementById('entryHinPay').checked);
+  const selectedTripId = (sub === 'dating_travel' && currentEntryType === 'expense' && document.getElementById('entryTrip')) ? document.getElementById('entryTrip').value : '';
+  const selectedTripObj = selectedTripId ? (state.trips || []).find(t => t.id === selectedTripId) : null;
 
   if (ui.editingTxId) {
     const id = ui.editingTxId;
@@ -2467,6 +2916,9 @@ function saveEntry() {
     else if (sub === 'property_bank') existing.interestPart = document.getElementById('entryPart').value;
     else delete existing.interestPart;
     if (hinPaid) existing.hinPaid = true; else delete existing.hinPaid;
+    if (selectedTripObj) { existing.tripId = selectedTripObj.id; existing.tripName = selectedTripObj.name; }
+    else if (sub !== 'dating_travel' || currentEntryType !== 'expense') { delete existing.tripId; delete existing.tripName; }
+    else { delete existing.tripId; delete existing.tripName; }
 
     // Sync linked property claim (pc_hin_${id})
     state.propertyClaims = state.propertyClaims.filter(c => c.id !== 'pc_hin_' + id);
@@ -2482,42 +2934,76 @@ function saveEntry() {
       if (idx >= 0) {
         const rem = tr.items.splice(idx, 1)[0];
         tr.total = Math.max(0, parseAmt(tr.total) - parseAmt(rem.amount));
-        tr.claimTotal = Math.max(0, parseAmt(tr.claimTotal) - parseAmt(rem.amount));
-        tr.remaining = Math.max(0, parseAmt(tr.remaining) - parseAmt(rem.amount));
+        if (rem.payMode !== '戶口支付') {
+          tr.claimTotal = Math.max(0, parseAmt(tr.claimTotal) - parseAmt(rem.amount));
+          tr.remaining = Math.max(0, parseAmt(tr.remaining) - parseAmt(rem.amount));
+        }
       }
     });
-    if (hinPaid && (sub === 'dating_daily' || sub === 'dating_travel')) {
-      const isTravel = sub === 'dating_travel';
-      const tid = isTravel ? 'trip_travel_hin' : 'trip_daily_hin';
-      const tname = isTravel ? '國際探險待支 (Hin)' : '日常探險待支 (Hin)';
-      let targetTrip = state.trips.find(t => t.id === tid);
+    if (sub === 'dating_travel' && currentEntryType === 'expense' && (selectedTripObj || hinPaid)) {
+      let targetTrip = selectedTripObj;
+      if (!targetTrip && hinPaid) {
+        targetTrip = state.trips.find(t => t.id === 'trip_travel_hin');
+        if (!targetTrip) {
+          targetTrip = { id: 'trip_travel_hin', name: '國際探險待支 (Hin)', payer: 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] };
+          state.trips.unshift(targetTrip);
+        }
+      }
+      if (targetTrip) {
+        const pm = hinPaid ? 'Hin待支' : '戶口支付';
+        targetTrip.items = targetTrip.items || [];
+        targetTrip.items.push({ id: 'ti_' + id, date, description: note || category || '國際探險支出', amount, payer: hinPaid ? 'Hin' : '戶口', payMode: pm });
+        targetTrip.total = parseAmt(targetTrip.total) + amount;
+        if (hinPaid) {
+          targetTrip.claimTotal = parseAmt(targetTrip.claimTotal) + amount;
+          targetTrip.remaining = parseAmt(targetTrip.remaining) + amount;
+        }
+      }
+    } else if (hinPaid && sub === 'dating_daily') {
+      let targetTrip = state.trips.find(t => t.id === 'trip_daily_hin');
       if (!targetTrip) {
-        targetTrip = { id: tid, name: tname, payer: 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] };
+        targetTrip = { id: 'trip_daily_hin', name: '日常探險待支 (Hin)', payer: 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] };
         state.trips.unshift(targetTrip);
       }
-      targetTrip.items.push({ id: 'ti_' + id, date, description: note || category || (isTravel ? '國際探險支出' : '日常探險支出'), amount, payer: 'Hin', payMode: 'Hin待支' });
+      targetTrip.items = targetTrip.items || [];
+      targetTrip.items.push({ id: 'ti_' + id, date, description: note || category || '日常探險支出', amount, payer: 'Hin', payMode: 'Hin待支' });
       targetTrip.total = parseAmt(targetTrip.total) + amount;
       targetTrip.claimTotal = parseAmt(targetTrip.claimTotal) + amount;
       targetTrip.remaining = parseAmt(targetTrip.remaining) + amount;
     }
 
-    // Sync linked Property Bank B-part transfer if present
-    if (sub === 'dating_bank' && currentEntryType === 'invest_save' && document.getElementById('entryLinkInterest').checked) {
-      const propId = existing.linkedPropId || ('prop_link_' + id);
-      existing.linkedPropId = propId;
-      const linked = state.transactions.find(t => t.id === propId);
+    // Sync linked transaction (連環收支 — ANY account pair!)
+    if (document.getElementById('entryLinkInterest').checked) {
+      const tSub = document.getElementById('entryLinkTargetSub').value;
+      const tAcct = tSub.startsWith('dating') ? 'dating' : tSub.startsWith('property') ? 'property' : 'personal';
+      const tType = document.getElementById('entryLinkTargetType').value;
+      const tCat = document.getElementById('entryLinkTargetCat').value || '其他';
+      const tPart = tSub === 'property_bank' ? document.getElementById('entryLinkTargetPart').value : (tSub === 'property_general' ? 'A' : undefined);
+      const linkId = existing.linkedTxId || existing.linkedPropId || ('link_' + id);
+      existing.linkedTxId = linkId;
+      if (tSub === 'property_bank' && tPart === 'B') existing.linkedPropId = linkId;
+      const linked = state.transactions.find(t => t.id === linkId);
+      const lNote = `連環收支（${getSubLabel(sub)}）：${note || category}`;
       if (linked) {
-        linked.date = date; linked.amount = amount; linked.note = `拍拖轉入：${note || '轉至利息戶口'}`;
+        linked.account = tAcct; linked.sub = (tSub === 'property_general' ? 'property_bank' : tSub);
+        linked.type = tType; linked.category = tCat; linked.date = date; linked.amount = amount; linked.note = lNote;
+        linked.updatedAt = new Date().toISOString();
+        if (tPart) linked.interestPart = tPart; else delete linked.interestPart;
       } else {
-        state.transactions.push({
-          id: propId, account: 'property', sub: 'property_bank', interestPart: 'B',
-          type: 'income', category: '其他', method: '轉帳', date, amount,
-          note: `拍拖轉入：${note || '轉至利息戶口'}`, linkedDatingId: id
-        });
+        const lObj = {
+          id: linkId, account: tAcct, sub: (tSub === 'property_general' ? 'property_bank' : tSub),
+          type: tType, category: tCat, method: '轉帳', date, amount, note: lNote,
+          linkedTxId: id, linkedDatingId: id, updatedAt: new Date().toISOString()
+        };
+        if (tPart) lObj.interestPart = tPart;
+        state.transactions.push(lObj);
       }
-    } else if (existing.linkedPropId) {
-      state.transactions = state.transactions.filter(t => t.id !== existing.linkedPropId);
-      delete existing.linkedPropId;
+    } else {
+      const oldLink = existing.linkedTxId || existing.linkedPropId;
+      if (oldLink) {
+        state.transactions = state.transactions.filter(t => t.id !== oldLink);
+        delete existing.linkedTxId; delete existing.linkedPropId;
+      }
     }
 
     ui.editingTxId = null;
@@ -2532,6 +3018,7 @@ function saveEntry() {
   if (sub === 'property_general') tx.interestPart = 'A';
   if (sub === 'property_bank') tx.interestPart = document.getElementById('entryPart').value;
   if (hinPaid) tx.hinPaid = true;
+  if (selectedTripObj) { tx.tripId = selectedTripObj.id; tx.tripName = selectedTripObj.name; tx.payMode = hinPaid ? 'Hin待支' : '戶口支付'; }
   state.transactions.push(tx);
 
   // Auto-add to 待支資料 when Hin支付 is checked!
@@ -2546,30 +3033,56 @@ function saveEntry() {
       settled: false
     });
   }
-  if (hinPaid && (sub === 'dating_daily' || sub === 'dating_travel')) {
-    const isTravel = sub === 'dating_travel';
-    const tid = isTravel ? 'trip_travel_hin' : 'trip_daily_hin';
-    const tname = isTravel ? '國際探險待支 (Hin)' : '日常探險待支 (Hin)';
-    let targetTrip = state.trips.find(t => t.id === tid);
+  if (sub === 'dating_travel' && currentEntryType === 'expense' && (selectedTripObj || hinPaid)) {
+    let targetTrip = selectedTripObj;
+    if (!targetTrip && hinPaid) {
+      targetTrip = state.trips.find(t => t.id === 'trip_travel_hin');
+      if (!targetTrip) {
+        targetTrip = { id: 'trip_travel_hin', name: '國際探險待支 (Hin)', payer: 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] };
+        state.trips.unshift(targetTrip);
+      }
+    }
+    if (targetTrip) {
+      const pm = hinPaid ? 'Hin待支' : '戶口支付';
+      targetTrip.items = targetTrip.items || [];
+      targetTrip.items.push({ id: 'ti_' + id, date, description: note || category || '國際探險支出', amount, payer: hinPaid ? 'Hin' : '戶口', payMode: pm });
+      targetTrip.total = parseAmt(targetTrip.total) + amount;
+      if (hinPaid) {
+        targetTrip.claimTotal = parseAmt(targetTrip.claimTotal) + amount;
+        targetTrip.remaining = parseAmt(targetTrip.remaining) + amount;
+      }
+    }
+  } else if (hinPaid && sub === 'dating_daily') {
+    let targetTrip = state.trips.find(t => t.id === 'trip_daily_hin');
     if (!targetTrip) {
-      targetTrip = { id: tid, name: tname, payer: 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] };
+      targetTrip = { id: 'trip_daily_hin', name: '日常探險待支 (Hin)', payer: 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] };
       state.trips.unshift(targetTrip);
     }
-    targetTrip.items.push({ id: 'ti_' + id, date, description: note || category || (isTravel ? '國際探險支出' : '日常探險支出'), amount, payer: 'Hin', payMode: 'Hin待支' });
+    targetTrip.items = targetTrip.items || [];
+    targetTrip.items.push({ id: 'ti_' + id, date, description: note || category || '日常探險支出', amount, payer: 'Hin', payMode: 'Hin待支' });
     targetTrip.total = parseAmt(targetTrip.total) + amount;
     targetTrip.claimTotal = parseAmt(targetTrip.claimTotal) + amount;
     targetTrip.remaining = parseAmt(targetTrip.remaining) + amount;
   }
 
-  // Sync Dating Bank 投資/儲蓄 -> Property Bank (利息戶口) B部分
-  if (sub === 'dating_bank' && currentEntryType === 'invest_save' && document.getElementById('entryLinkInterest').checked) {
-    const propId = 'prop_link_' + id;
-    tx.linkedPropId = propId;
-    state.transactions.push({
-      id: propId, account: 'property', sub: 'property_bank', interestPart: 'B',
-      type: 'income', category: '其他', method: '轉帳', date, amount,
-      note: `拍拖轉入：${note || '轉至利息戶口'}`, linkedDatingId: id
-    });
+  // Generic 連環收支 (Linked Transaction — ANY account pair!)
+  if (document.getElementById('entryLinkInterest').checked) {
+    const tSub = document.getElementById('entryLinkTargetSub').value;
+    const tAcct = tSub.startsWith('dating') ? 'dating' : tSub.startsWith('property') ? 'property' : 'personal';
+    const tType = document.getElementById('entryLinkTargetType').value;
+    const tCat = document.getElementById('entryLinkTargetCat').value || '其他';
+    const tPart = tSub === 'property_bank' ? document.getElementById('entryLinkTargetPart').value : (tSub === 'property_general' ? 'A' : undefined);
+    const linkId = 'link_' + id;
+    tx.linkedTxId = linkId;
+    if (tSub === 'property_bank' && tPart === 'B') tx.linkedPropId = linkId;
+    const lObj = {
+      id: linkId, account: tAcct, sub: (tSub === 'property_general' ? 'property_bank' : tSub),
+      type: tType, category: tCat, method: '轉帳', date, amount,
+      note: `連環收支（${getSubLabel(sub)}）：${note || category}`,
+      linkedTxId: id, linkedDatingId: id, updatedAt: new Date().toISOString()
+    };
+    if (tPart) lObj.interestPart = tPart;
+    state.transactions.push(lObj);
   }
 
   state.dirty = true;
@@ -2676,10 +3189,10 @@ function syncScFormSelectors() {
   document.getElementById('scMethod').innerHTML = (state.methods[t] || []).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
 }
 
-function openPropClaimModal() {
+function openPropClaimModal(presetPerson) {
   const people = Array.from(new Set(state.propertyClaims.map(c => c.person)));
   document.getElementById('pcPersonList').innerHTML = people.map(p => `<option value="${esc(p)}">`).join('');
-  document.getElementById('pcPerson').value = ui.propClaimPerson !== 'all' ? ui.propClaimPerson : '';
+  document.getElementById('pcPerson').value = presetPerson || (ui.propClaimPerson !== 'all' ? ui.propClaimPerson : '');
   document.getElementById('pcAmount').value = '';
   document.getElementById('pcDate').value = getTodayStr();
   document.getElementById('pcItem').value = '';
@@ -2929,6 +3442,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Entry modal: Account change -> refresh categories! Type change -> refresh categories & methods!
   document.getElementById('entryAccount').addEventListener('change', () => syncEntrySelectors());
+  document.getElementById('entryCategory').addEventListener('change', () => {
+    const sub = document.getElementById('entryAccount').value;
+    const cat = document.getElementById('entryCategory').value;
+    if (!ui.editingTxId && sub === 'dating_bank' && cat === '轉至利息戶口') {
+      document.getElementById('entryLinkInterest').checked = true;
+      document.getElementById('entryLinkTargetSub').value = 'property_bank';
+      document.getElementById('entryLinkTargetType').value = 'income';
+      document.getElementById('entryLinkTargetPart').value = 'B';
+      document.getElementById('entryLinkConfig').style.display = '';
+      syncLinkTargetSelectors();
+    }
+  });
+  document.getElementById('entryLinkInterest').addEventListener('change', (e) => {
+    document.getElementById('entryLinkConfig').style.display = e.target.checked ? '' : 'none';
+    if (e.target.checked) syncLinkTargetSelectors();
+  });
+  document.getElementById('entryLinkTargetSub').addEventListener('change', () => syncLinkTargetSelectors());
+  document.getElementById('entryLinkTargetType').addEventListener('change', () => syncLinkTargetSelectors());
   document.querySelectorAll('#entryTypeSeg button').forEach(b => b.addEventListener('click', () => { currentEntryType = b.dataset.etype; syncEntrySelectors(); }));
   document.getElementById('entryAmount').addEventListener('input', updateCalcHint);
   document.getElementById('btnSaveEntry').addEventListener('click', saveEntry);
@@ -3067,11 +3598,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Trips
+  const quickAddTripBtn = document.getElementById('btnQuickAddTripFromEntry');
+  if (quickAddTripBtn) quickAddTripBtn.addEventListener('click', () => openTripModal('new'));
   document.getElementById('btnSaveNewTrip').addEventListener('click', () => {
     const name = document.getElementById('tripNameInput').value.trim();
     if (!name) { toast('請輸入行程名稱'); return; }
-    state.trips.push({ id: 'trip_' + Date.now(), name, payer: document.getElementById('tripPayerInput').value.trim() || 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] });
-    saveState(); closeModal('tripModal'); renderOverview(); toast('已建立新行程');
+    const newId = 'trip_' + Date.now();
+    state.trips.push({ id: newId, name, payer: document.getElementById('tripPayerInput').value.trim() || 'Hin', total: 0, claimTotal: 0, remaining: 0, items: [] });
+    state.dirty = true;
+    saveState(); closeModal('tripModal'); renderOverview(); renderSyncBadge(); toast('已建立新行程');
+    // If entryModal is open on dating_travel, refresh the dropdown & auto-select the new trip!
+    if (document.getElementById('entryModal').classList.contains('open') && document.getElementById('entryAccount').value === 'dating_travel') {
+      syncEntrySelectors(document.getElementById('entryCategory').value, document.getElementById('entryMethod').value, newId);
+    }
+    if (state.syncUrl) pushToSheet(true);
   });
   document.getElementById('btnSaveTripItem').addEventListener('click', () => {
     const t = state.trips.find(x => x.id === document.getElementById('tiTripId').value);
@@ -3087,7 +3627,7 @@ document.addEventListener('DOMContentLoaded', () => {
       t.claimTotal = parseAmt(t.claimTotal) + amt;
       t.remaining = parseAmt(t.remaining) + amt;
     } else {
-      state.transactions.push({ id: 'tx_trv_' + Date.now(), account: 'dating', sub: 'dating_travel', type: 'expense', category: mapCat('dating_travel','expense',desc,''), method: '轉帳', date, amount: amt, note: `${t.name.split(' ')[0]}：${desc || '旅遊支出'}` });
+      state.transactions.push({ id: 'tx_trv_' + Date.now(), account: 'dating', sub: 'dating_travel', type: 'expense', tripId: t.id, tripName: t.name, payMode: '戶口支付', category: mapCat('dating_travel','expense',desc,''), method: '轉帳', date, amount: amt, note: desc || '旅遊支出' });
     }
     saveState(); closeModal('tripModal'); renderOverview(); toast('已新增旅遊項目');
     if (state.syncUrl) pushToSheet(true);
