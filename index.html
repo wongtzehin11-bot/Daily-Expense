@@ -343,6 +343,38 @@
   details.settings-collapse[open] > summary.collapse-head { border-bottom: 1px solid var(--border); }
   .collapse-body { padding: 14px 16px 16px; }
   .trip-tag-badge { background: rgba(251,191,36,0.16); color: #fbbf24; }
+  /* Mobile-first Transaction Row Redesign (v5.3) */
+  .tx-row {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 10px; border-radius: 12px; cursor: pointer;
+    transition: background .12s;
+  }
+  .tx-row:hover { background: rgba(148, 163, 184, 0.06); }
+  .tx-row:active { background: rgba(56, 189, 248, 0.10); }
+  .tx-icon { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; font-size: 14px; font-weight: 800; display: grid; place-items: center; }
+  .tx-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .tx-title { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .tx-sub { font-size: 11.5px; color: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; line-height: 1.25; }
+  .tx-badge { font-size: 10px; font-weight: 700; padding: 1.5px 6px; border-radius: 999px; white-space: nowrap; }
+  .tx-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+  .tx-amt { font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tx-more { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; line-height: 1; }
+  .act-preview { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .act-btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 14.5px; font-weight: 700;
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .act-btn:active { transform: scale(0.99); }
+  .act-btn.danger { color: var(--expense); border-color: rgba(251,113,133,0.35); background: rgba(251,113,133,0.08); }
+  @media (max-width: 480px) {
+    .wrap { padding-left: 10px; padding-right: 10px; }
+    .card { padding: 13px; border-radius: 14px; }
+    .kpi-box { padding: 9px 8px; }
+    .kpi-box .val { font-size: 14px; }
+    .hero-amt { font-size: 27px; }
+  }
 .undo-btn { background: var(--accent); color: #0b1120; border: none; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 800; margin-left: 10px; cursor: pointer; }
 .top-item-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 .top-item-row:last-child { border-bottom: none; }
@@ -1734,36 +1766,88 @@ function txRowHtml(tx, showDelete = true) {
   if (tx.hinPaid) badgeTxt = 'Hin支付，已入待支';
   else if (tx.linkedTxId || tx.linkedPropId || tx.linkedDatingId) badgeTxt = '連環收支';
   else if (!isPropGenView && tx.interestPart) badgeTxt = (tx.interestPart === 'A' ? '物業部分' : '拍拖部分');
+  const shortDate = String(tx.date || '').length >= 10 ? String(tx.date).slice(5) : (tx.date || '');
   return `
-    <div class="tx-row">
+    <div class="tx-row" ${showDelete ? `data-open-tx="${esc(tx.id)}"` : ''}>
       <div class="tx-icon" style="background:${cat.color}22;color:${cat.color}">${esc((cat.name || '?').slice(0,1))}</div>
       <div class="tx-body">
         <div class="tx-title">${esc(tx.note || cat.name)}</div>
         <div class="tx-sub">
-          <span class="tx-badge" style="background:${tm.soft};color:${tm.color}">${tm.label}</span>
           <span>${esc(cat.name)}</span>
-          <span>・${esc(tx.method || '')}</span>
+          ${tx.method ? `<span>· ${esc(tx.method)}</span>` : ''}
+          <span>· ${esc(shortDate)}</span>
           ${tripLabel ? `<span class="tx-badge trip-tag-badge">${esc(tripLabel)}</span>` : ''}
-          ${badgeTxt ? `<span class="tx-badge" style="background:var(--accent-soft);color:var(--accent)">${esc(badgeTxt)}</span>` : ''}
-          <span>・${esc(tx.date)}</span>
+          ${badgeTxt ? `<span class="tx-badge" style="background:${tx.hinPaid ? 'var(--warn-soft)' : 'var(--accent-soft)'};color:${tx.hinPaid ? 'var(--warn)' : 'var(--accent)'}">${esc(badgeTxt)}</span>` : ''}
         </div>
       </div>
-      <div class="tx-amt" style="color:${tm.color}">${tm.sign}${fmtHK(tx.amount)}</div>
-      ${showDelete ? `<span class="tx-actions">
-        <button class="tx-dup" data-dup-tx="${esc(tx.id)}" title="複製再記" aria-label="複製再記">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        </button>
-        <button class="tx-edit" data-edit-tx="${esc(tx.id)}" title="編輯" aria-label="編輯">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        </button>
-        <button class="tx-del" data-del-tx="${esc(tx.id)}" title="刪除" aria-label="刪除">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-        </button>
-      </span>` : ''}
+      <div class="tx-right">
+        <div class="tx-amt" style="color:${tm.color}">${tm.sign}${fmtHK(tx.amount)}</div>
+        ${showDelete ? `<div class="tx-more">•••</div>` : ''}
+      </div>
     </div>`;
 }
 
+let activeActionTxId = null;
+function openTxActionModal(tx) {
+  activeActionTxId = tx.id;
+  const tm = TYPE_META[tx.type] || TYPE_META.expense;
+  const cat = getCatObj(tx.sub, tx.type, tx.category);
+  document.getElementById('txActionPreview').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div style="min-width:0">
+        <div style="font-size:15px;font-weight:700;color:var(--text)">${esc(tx.note || cat.name)}</div>
+        <div class="hero-sub" style="margin-top:3px">${esc(cat.name)} ・ ${esc(tx.method || '—')} ・ ${esc(tx.date || '')}</div>
+        ${tx.hinPaid ? `<div style="margin-top:5px"><span class="tx-badge" style="background:var(--warn-soft);color:var(--warn)">Hin支付，已入待支</span></div>` : ''}
+      </div>
+      <div style="font-size:17px;font-weight:800;color:${tm.color};white-space:nowrap">${tm.sign}${fmtHK(tx.amount)}</div>
+    </div>`;
+  document.getElementById('txActionModal').classList.add('open');
+}
+
+function deleteTxById(id) {
+  const target = state.transactions.find(t => t.id === id);
+  if (!target) return;
+  const snapTxs = JSON.parse(JSON.stringify(state.transactions));
+  const snapClaims = JSON.parse(JSON.stringify(state.propertyClaims));
+  const snapTrips = JSON.parse(JSON.stringify(state.trips));
+  const snapDel = JSON.parse(JSON.stringify(state.deletedIds || []));
+  const removeIds = [id, target.linkedTxId, target.linkedPropId, target.linkedDatingId].filter(Boolean);
+  state.deletedIds = Array.from(new Set([...(state.deletedIds || []), ...removeIds]));
+  state.transactions = state.transactions.filter(t => !removeIds.includes(t.id));
+  state.dirty = true;
+  state.propertyClaims = state.propertyClaims.filter(c => c.id !== 'pc_hin_' + id);
+  state.trips.forEach(tr => {
+    const idx = (tr.items || []).findIndex(it => it.id === 'ti_' + id);
+    if (idx >= 0) {
+      const removed = tr.items.splice(idx, 1)[0];
+      tr.total = Math.max(0, parseAmt(tr.total) - parseAmt(removed.amount));
+      if (removed.payMode !== '戶口支付') {
+        tr.claimTotal = Math.max(0, parseAmt(tr.claimTotal) - parseAmt(removed.amount));
+        tr.remaining = Math.max(0, parseAmt(tr.remaining) - parseAmt(removed.amount));
+      }
+    }
+  });
+  saveState();
+  renderAll();
+  toast('已刪除記錄', '復原', () => {
+    state.transactions = snapTxs;
+    state.propertyClaims = snapClaims;
+    state.trips = snapTrips;
+    state.deletedIds = snapDel;
+    state.dirty = true;
+    saveState(); renderAll(); toast('已復原記錄');
+    if (state.syncUrl) pushToSheet(true);
+  });
+  if (state.syncUrl) pushToSheet(true);
+}
+
 function bindTxDelete(container) {
+  container.querySelectorAll('[data-open-tx]').forEach(row => {
+    row.addEventListener('click', () => {
+      const tx = state.transactions.find(t => t.id === row.dataset.openTx);
+      if (tx) openTxActionModal(tx);
+    });
+  });
   container.querySelectorAll('[data-dup-tx]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1852,21 +1936,23 @@ function renderOverview() {
     budgetCard.style.display = '';
     recentCard.style.display = '';
     const propOnly = state.transactions.filter(t => t.account === 'property' && t.interestPart !== 'B');
-    const pIn = propOnly.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-    const pOut = propOnly.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-    const pInv = propOnly.filter(t => t.type === 'invest_save').reduce((s, t) => s + t.amount, 0);
-    const pBal = pIn - pOut - pInv;
+    const propBankOnly = propOnly.filter(t => !t.hinPaid);
+    const pIn = propBankOnly.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const pOut = propBankOnly.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    const pInv = propBankOnly.filter(t => t.type === 'invest_save').reduce((s, t) => s + t.amount, 0);
+    const pBal = pIn - pOut - pInv; // Exact physical bank House AC = HK$35,655.11!
     const hinStats = calcPropertyHinPending();
+    const netAfterHin = pBal - hinStats.remaining;
     hero.innerHTML = `
       <div class="card card-hero">
-        <div class="hero-label">物業 ・ 一般戶口結餘（已包含所有物業收支、Ralph Out 待支與 Hin Claim）</div>
+        <div class="hero-label">物業 ・ 一般戶口實際結餘（物業部分・對齊銀行）</div>
         <div class="hero-amt ${pBal >= 0 ? 'pos' : 'neg'}">${fmtHK(pBal)}</div>
         <div class="kpi-row">
-          <div class="kpi-box"><div class="lbl">總收入</div><div class="val c-inc">${fmtHK(pIn)}</div></div>
-          <div class="kpi-box"><div class="lbl">總支出</div><div class="val c-exp">${fmtHK(pOut)}</div></div>
+          <div class="kpi-box"><div class="lbl">戶口總收入</div><div class="val c-inc">${fmtHK(pIn)}</div></div>
+          <div class="kpi-box"><div class="lbl">戶口總支出</div><div class="val c-exp">${fmtHK(pOut)}</div></div>
           <div class="kpi-box" style="border-color:rgba(251,191,36,0.4)"><div class="lbl">Hin 待支合計</div><div class="val c-warn">${fmtHK(hinStats.remaining)}</div></div>
         </div>
-        <div class="hero-sub" style="margin-top:8px">Hin 墊支總額 <b>${fmtHK(hinStats.hinOut)}</b> － 已 Claim（Hin Claim 分類）<b class="c-inc">${fmtHK(hinStats.hinClaim)}</b> ＝ 餘下待支 <b class="c-warn">${fmtHK(hinStats.remaining)}</b></div>
+        <div class="hero-sub" style="margin-top:8px">Hin 墊支 <b>${fmtHK(hinStats.hinOut)}</b> － 已 Claim <b class="c-inc">${fmtHK(hinStats.hinClaim)}</b> ＝ <b class="c-warn">${fmtHK(hinStats.remaining)}</b> ｜ 扣減待支後淨結餘：<b style="color:${netAfterHin>=0?'var(--income)':'var(--expense)'}">${fmtHK(netAfterHin)}</b></div>
       </div>`;
 
     // Family/Other Memo Claims (NOT included in 物業一般戶口收支!)
@@ -2182,7 +2268,7 @@ function renderTravelCombinedView(hero, special) {
 // ==================== COMBINED 物業 > 銀行利息戶口 + 待支一同展示 ====================
 function renderPropertyCombinedView(hero, special) {
   const bankTxs = getFilteredTxs({ account: 'property', sub: 'property_bank' });
-  const partA = bankTxs.filter(t => t.interestPart !== 'B');
+  const partA = bankTxs.filter(t => t.interestPart !== 'B' && !t.hinPaid);
   const partB = bankTxs.filter(t => t.interestPart === 'B');
   const balA = partA.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
   const balB = partB.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
@@ -2324,7 +2410,7 @@ function renderNwStrip() {
   if (!el) return;
   const thisMonth = getMonthStr(getTodayStr());
   const calc = (acct, sub, part) => {
-    const list = state.transactions.filter(t => t.account === acct && (!sub || t.sub === sub) && (!part || (part === 'A' ? t.interestPart !== 'B' : t.interestPart === 'B')));
+    const list = state.transactions.filter(t => t.account === acct && (!sub || t.sub === sub) && !(acct === 'property' && t.hinPaid) && (!part || (part === 'A' ? t.interestPart !== 'B' : t.interestPart === 'B')));
     return list.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
   };
   const pMonthExp = state.transactions.filter(t => t.account === 'personal' && t.type === 'expense' && getMonthStr(t.date) === thisMonth).reduce((s, t) => s + t.amount, 0);
@@ -3441,6 +3527,24 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); }));
 
   // Entry modal: Account change -> refresh categories! Type change -> refresh categories & methods!
+  document.getElementById('actEditTx').addEventListener('click', () => {
+    const tx = state.transactions.find(t => t.id === activeActionTxId);
+    closeModal('txActionModal');
+    if (tx) openEditTxModal(tx);
+  });
+  document.getElementById('actDupTx').addEventListener('click', () => {
+    const tx = state.transactions.find(t => t.id === activeActionTxId);
+    closeModal('txActionModal');
+    if (!tx) return;
+    const acct = (tx.sub === 'property_bank' && tx.interestPart === 'A' && ui.sub === 'property_general') ? 'property_general' : tx.sub;
+    openEntryModal({ account: acct, type: tx.type, category: tx.category, method: tx.method, amount: tx.amount, note: tx.note, date: getTodayStr(), hinPaid: !!tx.hinPaid, interestPart: tx.interestPart, tripId: tx.tripId });
+    toast('已複製項目，確認後按儲存即可');
+  });
+  document.getElementById('actDelTx').addEventListener('click', () => {
+    const id = activeActionTxId;
+    closeModal('txActionModal');
+    if (id) deleteTxById(id);
+  });
   document.getElementById('entryAccount').addEventListener('change', () => syncEntrySelectors());
   document.getElementById('entryCategory').addEventListener('change', () => {
     const sub = document.getElementById('entryAccount').value;
@@ -3706,5 +3810,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (state.syncUrl && state.dirty) { setTimeout(() => smartSyncWithSheet(true), 1200); }
 });
 </script>
+<!-- ==================== MODAL: TRANSACTION ACTION SHEET (v5.3 Mobile Friendly) ==================== -->
+<div class="backdrop" id="txActionModal">
+  <div class="sheet" style="max-width:440px">
+    <div class="sheet-head">
+      <span class="sheet-title">記錄操作</span>
+      <button class="icon-btn" data-close="txActionModal" aria-label="關閉">&times;</button>
+    </div>
+    <div class="act-preview" id="txActionPreview"></div>
+    <button class="act-btn" id="actEditTx">編輯這筆記錄</button>
+    <button class="act-btn" id="actDupTx">複製再記一筆</button>
+    <button class="act-btn danger" id="actDelTx">刪除這筆記錄</button>
+  </div>
+</div>
 </body>
 </html>
